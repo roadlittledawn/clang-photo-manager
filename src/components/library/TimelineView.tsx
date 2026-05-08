@@ -1,0 +1,75 @@
+'use client'
+
+import { useEffect, useMemo, useRef } from 'react'
+import PhotoCard, { PhotoSummary } from './PhotoCard'
+import { type Density } from './PhotoGrid'
+import styles from './TimelineView.module.css'
+
+const COLUMNS: Record<Density, number> = { compact: 8, default: 5, large: 3 }
+
+interface Props {
+  photos: PhotoSummary[]
+  density: Density
+  hasMore: boolean
+  loading: boolean
+  onLoadMore: () => void
+}
+
+interface TimelineSection {
+  label: string
+  photos: PhotoSummary[]
+}
+
+function groupByMonth(photos: PhotoSummary[]): TimelineSection[] {
+  const map = new Map<string, PhotoSummary[]>()
+
+  for (const photo of photos) {
+    const key = photo.takenAt
+      ? new Date(photo.takenAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long' })
+      : 'Unknown date'
+    if (!map.has(key)) map.set(key, [])
+    map.get(key)!.push(photo)
+  }
+
+  return Array.from(map.entries()).map(([label, photos]) => ({ label, photos }))
+}
+
+export default function TimelineView({ photos, density, hasMore, loading, onLoadMore }: Props) {
+  const columns = COLUMNS[density]
+  const sections = useMemo(() => groupByMonth(photos), [photos])
+  const sentinelRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || !hasMore || loading) return
+    const io = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) onLoadMore() },
+      { rootMargin: '300px' }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [hasMore, loading, onLoadMore])
+
+  return (
+    <div>
+      {sections.map((section) => (
+        <div key={section.label} className={styles.section}>
+          <h2 className={styles.heading}>{section.label}</h2>
+          <div
+            className={styles.grid}
+            style={{
+              gridTemplateColumns: `repeat(${columns}, 1fr)`,
+              gridAutoRows: `${Math.floor((window?.innerWidth ?? 1200) / columns)}px`,
+            }}
+          >
+            {section.photos.map((photo) => (
+              <PhotoCard key={photo._id} photo={photo} />
+            ))}
+          </div>
+        </div>
+      ))}
+      {loading && <div className={styles.loader}>Loading…</div>}
+      <div ref={sentinelRef} className={styles.sentinel} />
+    </div>
+  )
+}

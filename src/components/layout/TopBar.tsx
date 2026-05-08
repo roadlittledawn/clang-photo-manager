@@ -1,0 +1,39 @@
+'use client'
+
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+import styles from './TopBar.module.css'
+
+export default function TopBar() {
+  const router = useRouter()
+  const [query, setQuery] = useState('')
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault()
+    const q = query.trim()
+    if (q) router.push(`/search?q=${encodeURIComponent(q)}`)
+  }
+
+  return (
+    <header className={styles.topbar}>
+      <Link href="/" className={styles.logo}>clang</Link>
+
+      <form className={styles.search} onSubmit={handleSearch} role="search">
+        <span className={styles.searchIcon} aria-hidden>⌕</span>
+        <input
+          className={styles.searchInput}
+          type="search"
+          placeholder="Search photos…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search photos"
+        />
+      </form>
+
+      <div className={styles.actions}>
+        <Link href="/upload" className={styles.uploadBtn}>Upload</Link>
+      </div>
+    </header>
+  )
+}

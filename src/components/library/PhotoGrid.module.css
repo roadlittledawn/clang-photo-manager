@@ -1,0 +1,25 @@
+.root {
+  position: relative;
+}
+
+.row {
+  display: grid;
+  gap: var(--grid-gap);
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.empty {
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.loader {
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}

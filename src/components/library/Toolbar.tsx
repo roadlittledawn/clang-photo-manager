@@ -1,0 +1,52 @@
+'use client'
+
+import { type Density } from './PhotoGrid'
+import styles from './Toolbar.module.css'
+
+export type ViewMode = 'grid' | 'timeline'
+
+interface Props {
+  view: ViewMode
+  density: Density
+  photoCount: number
+  onViewChange: (v: ViewMode) => void
+  onDensityChange: (d: Density) => void
+}
+
+export default function Toolbar({ view, density, photoCount, onViewChange, onDensityChange }: Props) {
+  return (
+    <div className={styles.toolbar}>
+      {/* View toggle */}
+      <div className={styles.group} role="group" aria-label="View mode">
+        {(['grid', 'timeline'] as ViewMode[]).map((v) => (
+          <button
+            key={v}
+            className={`${styles.groupBtn} ${view === v ? styles.active : ''}`}
+            onClick={() => onViewChange(v)}
+            aria-pressed={view === v}
+          >
+            {v === 'grid' ? '⊞ Grid' : '≡ Timeline'}
+          </button>
+        ))}
+      </div>
+
+      {/* Density toggle */}
+      <div className={styles.group} role="group" aria-label="Grid density">
+        {(['compact', 'default', 'large'] as Density[]).map((d) => (
+          <button
+            key={d}
+            className={`${styles.groupBtn} ${density === d ? styles.active : ''}`}
+            onClick={() => onDensityChange(d)}
+            aria-pressed={density === d}
+          >
+            {d === 'compact' ? '···' : d === 'default' ? '··' : '·'}
+          </button>
+        ))}
+      </div>
+
+      <span className={styles.count}>
+        {photoCount > 0 ? `${photoCount.toLocaleString()} photo${photoCount !== 1 ? 's' : ''}` : ''}
+      </span>
+    </div>
+  )
+}
