@@ -23,9 +23,9 @@
 - [ ] HEIC/HEIF support via Sharp
 
 ## AI
-- [ ] Claude Vision auto-tagging on upload (scene + landmark labels)
-- [ ] Parse Claude response and embed tags into Photo document
-- [ ] NL search intent parsing via Claude (`GET /api/search`)
+- [x] Claude Vision auto-tagging on upload (scene + landmark labels)
+- [x] Parse Claude response and embed tags into Photo document
+- [x] NL search intent parsing via Claude (`GET /api/search`)
 
 ## Library & Browse
 - [ ] `GET /api/photos` — paginated, cursor-based, filterable
