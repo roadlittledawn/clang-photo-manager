@@ -106,7 +106,7 @@ function SearchContent() {
               ref={inputRef}
               className={styles.input}
               type="search"
-              placeholder="Search your photos… try "sunset beach 2023" or "photos from Tokyo""
+              placeholder={'Search your photos… try "sunset beach 2023" or "photos from Tokyo"'}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search photos"
