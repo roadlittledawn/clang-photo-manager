@@ -1,0 +1,27 @@
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.back {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  transition: color 0.15s;
+}
+
+.back:hover {
+  color: var(--color-text-primary);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}

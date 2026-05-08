@@ -1,0 +1,116 @@
+.dropzone {
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+  min-height: 220px;
+}
+
+.dropzone.dragging {
+  border-color: var(--color-accent);
+  background: rgba(59, 130, 246, 0.06);
+}
+
+.dropzoneIcon {
+  font-size: 40px;
+  opacity: 0.4;
+}
+
+.dropzoneText {
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.dropzoneHint {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+}
+
+.pickerRow {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.pickerBtn {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  padding: var(--space-2) var(--space-4);
+  transition: background 0.15s;
+}
+
+.pickerBtn:hover {
+  background: var(--color-border);
+}
+
+/* File list */
+.fileList {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fileRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+}
+
+.fileInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.fileName {
+  font-size: var(--font-size-base);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progressBar {
+  height: 3px;
+  background: var(--color-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.1s linear;
+}
+
+.statusBadge {
+  font-size: var(--font-size-xs);
+  padding: 2px var(--space-2);
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.statusBadge.queued    { background: var(--color-bg-elevated); color: var(--color-text-secondary); }
+.statusBadge.hashing   { background: var(--color-bg-elevated); color: var(--color-text-secondary); }
+.statusBadge.checking  { background: var(--color-bg-elevated); color: var(--color-text-secondary); }
+.statusBadge.duplicate { background: rgba(239,68,68,0.15); color: var(--color-destructive); }
+.statusBadge.uploading { background: rgba(59,130,246,0.15); color: var(--color-accent); }
+.statusBadge.processing{ background: rgba(59,130,246,0.15); color: var(--color-accent); }
+.statusBadge.done      { background: rgba(34,197,94,0.15);  color: #22c55e; }
+.statusBadge.skipped   { background: var(--color-bg-elevated); color: var(--color-text-secondary); }
+.statusBadge.error     { background: rgba(239,68,68,0.15); color: var(--color-destructive); }
