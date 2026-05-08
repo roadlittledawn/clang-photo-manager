@@ -76,9 +76,9 @@
 
 ## Search
 
-- [ ] `/search` page with NL query bar
-- [ ] Wire `GET /api/search` to Claude intent parsing + MongoDB query
-- [ ] Display interpreted tags/filters below search bar
+- [x] `/search` page with NL query bar
+- [x] Wire `GET /api/search` to Claude intent parsing + MongoDB query
+- [x] Display interpreted tags/filters below search bar
 
 ## Settings
 

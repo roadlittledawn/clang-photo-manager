@@ -33,6 +33,7 @@ export default function TopBar() {
 
       <nav className={styles.nav}>
         <Link href="/albums" className={styles.navLink}>Albums</Link>
+        <Link href="/search" className={styles.navLink}>Search</Link>
       </nav>
 
       <div className={styles.actions}>

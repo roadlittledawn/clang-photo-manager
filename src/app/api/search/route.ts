@@ -1,8 +1,16 @@
 import { NextResponse } from 'next/server'
+import { GetObjectCommand } from '@aws-sdk/client-s3'
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { anthropic } from '@/lib/anthropic'
 import { auth } from '@/auth'
 import { connectDB } from '@/lib/mongodb'
+import { s3, S3_BUCKET } from '@/lib/s3'
 import { Photo } from '@/models/Photo'
+
+async function signKey(key: string | undefined): Promise<string | null> {
+  if (!key) return null
+  return getSignedUrl(s3, new GetObjectCommand({ Bucket: S3_BUCKET, Key: key }), { expiresIn: 3600 })
+}
 
 interface SearchIntent {
   tags: string[]
@@ -174,8 +182,16 @@ Return only valid JSON with these keys:
   const hasMore = photos.length > limit
   if (hasMore) photos.pop()
 
+  const photosWithUrls = await Promise.all(
+    photos.map(async (photo) => {
+      const keys = photo.thumbnailKeys as Record<string, string> | undefined
+      const thumbnailUrl = await signKey(keys?.sm)
+      return { ...photo, _id: String(photo._id), thumbnailUrl }
+    })
+  )
+
   return NextResponse.json({
-    photos,
+    photos: photosWithUrls,
     interpretation,
     nextCursor: hasMore ? String(photos[photos.length - 1]._id) : null,
   })
