@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import AlbumCard, { AlbumSummary } from '@/components/albums/AlbumCard'
 import NewAlbumModal from '@/components/albums/NewAlbumModal'
 import styles from './page.module.css'
@@ -9,6 +10,7 @@ export default function AlbumsPage() {
   const [albums, setAlbums] = useState<AlbumSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
     fetch('/api/albums')
@@ -25,14 +27,30 @@ export default function AlbumsPage() {
     setShowModal(false)
   }
 
+  const visible = query.trim()
+    ? albums.filter((a) => a.name.toLowerCase().includes(query.toLowerCase()))
+    : albums
+
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <h1 className={styles.title}>Albums</h1>
+        <div className={styles.titleRow}>
+          <Link href="/" className={styles.backLink}>← Library</Link>
+          <h1 className={styles.title}>Albums</h1>
+        </div>
         <button className={styles.newBtn} onClick={() => setShowModal(true)}>
           + New album
         </button>
       </div>
+
+      {albums.length > 0 && (
+        <input
+          className={styles.search}
+          placeholder="Search albums…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      )}
 
       {loading ? (
         <div className={styles.empty}>Loading…</div>
@@ -43,9 +61,11 @@ export default function AlbumsPage() {
             Create one
           </button>
         </div>
+      ) : visible.length === 0 ? (
+        <div className={styles.empty}>No albums match &ldquo;{query}&rdquo;</div>
       ) : (
         <div className={styles.grid}>
-          {albums.map((album) => (
+          {visible.map((album) => (
             <AlbumCard key={album._id} album={album} />
           ))}
         </div>
