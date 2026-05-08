@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# clang-photo-manager
 
-## Getting Started
+A personal photo library manager. Upload, organize, and search your photo collection with AI-powered tagging and natural language search.
 
-First, run the development server:
+## Features
+
+- **Upload** — drag-and-drop or file picker; SHA-256 dedup detection with side-by-side comparison
+- **Library** — infinite-scroll grid and date timeline views with density toggle
+- **Filtering** — tag multi-select, date range, camera model filter sidebar
+- **Photo viewer** — fullscreen lightbox with EXIF panel, GPS map, and tag editor
+- **AI tagging** — Claude Vision auto-tags scene, subjects, and landmarks on upload
+- **NL search** — describe what you're looking for in plain English; Claude parses intent
+- **Albums** — create/rename/delete; add/remove photos; set cover photo
+- **Sharing** — generate time-limited public links for albums (no auth required for viewer)
+- **Settings** — config status dashboard; change password at runtime
+
+## Requirements
+
+- Node.js 20+
+- MongoDB (local or Atlas)
+- AWS S3 bucket (private)
+- Anthropic API key (for AI tagging + search)
+
+## Setup
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/roadlittledawn/clang-photo-manager.git
+cd clang-photo-manager
+npm install
+```
+
+### 2. Environment variables
+
+Copy `.env.local.example` to `.env.local` and fill in all values:
+
+```bash
+cp .env.local.example .env.local
+```
+
+| Variable | Description |
+|---|---|
+| `MONGODB_URI` | MongoDB connection string |
+| `AWS_REGION` | S3 bucket region (e.g. `us-east-1`) |
+| `AWS_ACCESS_KEY_ID` | AWS access key |
+| `AWS_SECRET_ACCESS_KEY` | AWS secret key |
+| `AWS_S3_BUCKET` | S3 bucket name (must be **private**) |
+| `ANTHROPIC_API_KEY` | Anthropic API key |
+| `AUTH_SECRET` | Random 32-char secret (`openssl rand -base64 32`) |
+| `NEXTAUTH_URL` | App base URL (`http://localhost:3000` for local) |
+| `ADMIN_EMAIL` | Login email |
+| `ADMIN_PASSWORD_HASH` | bcrypt hash of your password |
+
+**Generate a password hash:**
+```bash
+node -e "const b=require('bcryptjs'); b.hash('yourpassword',12).then(console.log)"
+```
+
+### 3. S3 bucket configuration
+
+The bucket must be **private** (block all public access). All photo access uses presigned URLs generated server-side with a 1-hour TTL.
+
+Recommended CORS configuration for uploads:
+```json
+[{
+  "AllowedHeaders": ["*"],
+  "AllowedMethods": ["PUT", "GET"],
+  "AllowedOrigins": ["http://localhost:3000", "https://yourdomain.com"],
+  "MaxAgeSeconds": 3000
+}]
+```
+
+### 4. Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) and log in with your configured credentials.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Vercel (recommended)
 
-## Learn More
+1. Push to GitHub
+2. Import repo at [vercel.com/new](https://vercel.com/new)
+3. Add all environment variables in the Vercel dashboard
+4. Deploy
 
-To learn more about Next.js, take a look at the following resources:
+The app uses Next.js App Router and is compatible with Vercel's serverless runtime. Image processing (Sharp) runs in API routes — ensure your Vercel plan supports sufficient function execution time for large uploads.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Self-hosted
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run build
+npm start
+```
 
-## Deploy on Vercel
+## Architecture
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+See [`docs/architecture.md`](docs/architecture.md) for detailed notes on the data models, upload pipeline, AI integration, and API routes.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Keyboard shortcuts
+
+| Key | Action |
+|---|---|
+| `U` | Go to upload page |
+| `←` / `→` | Previous / next photo in viewer |
+| `I` | Toggle EXIF info panel |
+| `Esc` | Close modal / return to library |

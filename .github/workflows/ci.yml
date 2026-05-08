@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Lint & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+        env:
+          # Stub values — enough for Next.js to complete a build without real services
+          MONGODB_URI: mongodb://localhost:27017/ci-test
+          AWS_REGION: us-east-1
+          AWS_ACCESS_KEY_ID: ci-key
+          AWS_SECRET_ACCESS_KEY: ci-secret
+          AWS_S3_BUCKET: ci-bucket
+          ANTHROPIC_API_KEY: ci-anthropic-key
+          AUTH_SECRET: ci-auth-secret-32-chars-minimum!!
+          ADMIN_EMAIL: ci@example.com
+          ADMIN_PASSWORD_HASH: $2a$12$placeholder.hash.for.ci.only
+          NEXTAUTH_URL: http://localhost:3000
