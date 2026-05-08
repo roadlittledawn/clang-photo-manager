@@ -5,7 +5,7 @@
 - [x] Configure CSS Modules (global styles, CSS variables for design tokens)
 - [x] Set up MongoDB connection with Mongoose
 - [x] Configure AWS S3 client
-- [ ] Set up NextAuth.js (single user, credentials or magic link)
+- [x] Set up NextAuth.js (single user, credentials or magic link)
 - [x] Define Mongoose schemas (Photo, Album)
 - [x] Configure environment variables (.env.local template)
 
