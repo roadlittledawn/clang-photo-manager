@@ -82,7 +82,7 @@
 
 ## Settings
 
-- [ ] `/settings` page (S3 config, Claude API key, account)
+- [x] `/settings` page (S3 config, Claude API key, account)
 
 ## Polish & Non-Functional
 
@@ -92,3 +92,4 @@
 - [ ] Keyboard shortcuts (arrows in lightbox, U for upload, Esc to dismiss)
 - [ ] Mobile / responsive layout
 - [ ] S3 presigned URL TTL management (short-lived URLs for all photo access)
+- [ ] Ensure all icons are proper sizes and prefer SVG over emojis
