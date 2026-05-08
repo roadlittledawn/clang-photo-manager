@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Toolbar, { ViewMode } from './Toolbar'
 import PhotoGrid, { Density } from './PhotoGrid'
 import TimelineView from './TimelineView'
@@ -13,20 +14,41 @@ const PAGE_SIZE = 50
 const EMPTY_FILTERS: Filters = { tags: [], dateFrom: '', dateTo: '', camera: '' }
 
 export default function LibraryView() {
+  const router = useRouter()
   const [photos, setPhotos] = useState<PhotoSummary[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(false)
   const [view, setView] = useState<ViewMode>('grid')
   const [density, setDensity] = useState<Density>('default')
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
   const fetchingRef = useRef(false)
-  // Track current filters in a ref so loadMore always uses the latest values
   const filtersRef = useRef<Filters>(EMPTY_FILTERS)
+
+  const activeFilterCount =
+    filters.tags.length +
+    (filters.dateFrom ? 1 : 0) +
+    (filters.dateTo ? 1 : 0) +
+    (filters.camera ? 1 : 0)
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if ((e.key === 'u' || e.key === 'U') && !e.metaKey && !e.ctrlKey) {
+        router.push('/upload')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [router])
 
   async function fetchPhotos(cursor: string | null, currentFilters: Filters, replace: boolean) {
     if (fetchingRef.current) return
     fetchingRef.current = true
     setLoading(true)
+    setError(false)
 
     try {
       const qs = new URLSearchParams({ limit: String(PAGE_SIZE) })
@@ -44,6 +66,7 @@ export default function LibraryView() {
       setNextCursor(data.nextCursor)
     } catch (err) {
       console.error('[LibraryView] fetch error:', err)
+      setError(true)
     } finally {
       setLoading(false)
       fetchingRef.current = false
@@ -73,15 +96,34 @@ export default function LibraryView() {
 
   return (
     <div className={styles.layout}>
-      <FilterSidebar filters={filters} onChange={handleFilterChange} />
+      <FilterSidebar
+        filters={filters}
+        onChange={(f) => { handleFilterChange(f); setMobileFilterOpen(false) }}
+        mobileOpen={mobileFilterOpen}
+        onMobileClose={() => setMobileFilterOpen(false)}
+      />
 
       <main className={styles.main}>
+        {error && (
+          <div className={styles.errorBanner}>
+            Failed to load photos.{' '}
+            <button
+              className={styles.retryBtn}
+              onClick={() => fetchPhotos(null, filtersRef.current, true)}
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         <Toolbar
           view={view}
           density={density}
           photoCount={photos.length}
           onViewChange={setView}
           onDensityChange={setDensity}
+          onFilterToggle={() => setMobileFilterOpen(true)}
+          activeFilterCount={activeFilterCount}
         />
 
         <FilterChips filters={filters} onChange={handleFilterChange} />

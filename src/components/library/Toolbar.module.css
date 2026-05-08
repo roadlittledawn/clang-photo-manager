@@ -44,3 +44,20 @@
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
 }
+
+/* Mobile filter toggle — hidden on desktop */
+.filterBtn {
+  display: none;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  transition: background 0.15s;
+}
+.filterBtn:hover { background: var(--color-bg-elevated); color: var(--color-text-primary); }
+
+@media (max-width: 767px) {
+  .filterBtn { display: block; }
+  .count { display: none; }
+}

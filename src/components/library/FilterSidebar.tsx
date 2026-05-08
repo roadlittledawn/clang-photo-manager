@@ -16,9 +16,11 @@ interface CameraOption { model: string; count: number }
 interface Props {
   filters: Filters
   onChange: (f: Filters) => void
+  mobileOpen?: boolean
+  onMobileClose?: () => void
 }
 
-export default function FilterSidebar({ filters, onChange }: Props) {
+export default function FilterSidebar({ filters, onChange, mobileOpen = false, onMobileClose }: Props) {
   const [collapsed, setCollapsed] = useState(false)
   const [tagSearch, setTagSearch] = useState('')
   const [tags, setTags] = useState<TagOption[]>([])
@@ -50,7 +52,11 @@ export default function FilterSidebar({ filters, onChange }: Props) {
   }
 
   return (
-    <aside className={`${styles.sidebar} ${collapsed ? styles.collapsed : ''}`}>
+    <>
+      {mobileOpen && (
+        <div className={styles.mobileOverlay} onClick={onMobileClose} aria-hidden />
+      )}
+    <aside className={`${styles.sidebar} ${collapsed ? styles.collapsed : ''} ${mobileOpen ? styles.mobileOpen : ''}`}>
       <button
         className={styles.toggle}
         onClick={() => setCollapsed((c) => !c)}
@@ -150,5 +156,6 @@ export default function FilterSidebar({ filters, onChange }: Props) {
         </div>
       )}
     </aside>
+    </>
   )
 }

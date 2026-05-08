@@ -87,9 +87,21 @@
 ## Polish & Non-Functional
 
 - [x] `DELETE /api/photos/[id]` — delete photo doc + S3 objects
-- [ ] Loading skeletons for PhotoGrid
-- [ ] Error states (upload failure, S3 error, AI timeout)
-- [ ] Keyboard shortcuts (arrows in lightbox, U for upload, Esc to dismiss)
-- [ ] Mobile / responsive layout
-- [ ] S3 presigned URL TTL management (short-lived URLs for all photo access)
-- [ ] Ensure all icons are proper sizes and prefer SVG over emojis
+- [x] Loading skeletons for PhotoGrid
+- [x] Error states (upload failure, S3 error, AI timeout)
+- [x] Keyboard shortcuts (arrows in lightbox, U for upload, Esc to dismiss)
+- [x] Mobile / responsive layout
+- [x] S3 presigned URL TTL management (short-lived URLs for all photo access)
+- [x] Ensure all icons are proper sizes and prefer SVG over emojis
+- [x] Update docs (CLAUDE.md, README.md for humans, add any important info / caveats / detailed architecture notes in docs/ dir)
+
+## Testing
+
+- [ ] Have Clinton test UX by running site locally and capturing UI / UX bugs
+- [x] Set up PR validation github action workflow (build and lint at minimum)
+- [ ] Do a bug bash to fix all reported issues
+
+## Deployment
+
+- [x] Set up deployment to Vercel
+- [ ] Deploy

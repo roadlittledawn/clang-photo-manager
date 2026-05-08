@@ -32,7 +32,8 @@
   transform: translateY(-50%);
   color: var(--color-text-secondary);
   pointer-events: none;
-  font-size: 14px;
+  display: flex;
+  align-items: center;
 }
 
 .searchInput {
@@ -73,6 +74,12 @@
 .navLink:hover {
   color: var(--color-text-primary);
   background: var(--color-bg-elevated);
+}
+
+@media (max-width: 767px) {
+  .nav { display: none; }
+  .search { max-width: none; }
+  .logo { font-size: var(--font-size-sm); }
 }
 
 .actions {

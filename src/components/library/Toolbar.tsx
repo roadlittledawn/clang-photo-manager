@@ -11,9 +11,11 @@ interface Props {
   photoCount: number
   onViewChange: (v: ViewMode) => void
   onDensityChange: (d: Density) => void
+  onFilterToggle?: () => void
+  activeFilterCount?: number
 }
 
-export default function Toolbar({ view, density, photoCount, onViewChange, onDensityChange }: Props) {
+export default function Toolbar({ view, density, photoCount, onViewChange, onDensityChange, onFilterToggle, activeFilterCount = 0 }: Props) {
   return (
     <div className={styles.toolbar}>
       {/* View toggle */}
@@ -47,6 +49,12 @@ export default function Toolbar({ view, density, photoCount, onViewChange, onDen
       <span className={styles.count}>
         {photoCount > 0 ? `${photoCount.toLocaleString()} photo${photoCount !== 1 ? 's' : ''}` : ''}
       </span>
+
+      {onFilterToggle && (
+        <button className={styles.filterBtn} onClick={onFilterToggle} aria-label="Toggle filters">
+          Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+        </button>
+      )}
     </div>
   )
 }

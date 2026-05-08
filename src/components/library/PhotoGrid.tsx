@@ -3,12 +3,40 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useWindowVirtualizer } from '@tanstack/react-virtual'
 import PhotoCard, { PhotoSummary } from './PhotoCard'
+import PhotoCardSkeleton from './PhotoCardSkeleton'
 import styles from './PhotoGrid.module.css'
 
 export type Density = 'compact' | 'default' | 'large'
 
-const COLUMNS: Record<Density, number> = { compact: 8, default: 5, large: 3 }
+// [≥1280, ≥1024, ≥768, ≥480, <480]
+const COLUMNS: Record<Density, [number, number, number, number, number]> = {
+  compact: [8, 6, 5, 3, 2],
+  default: [5, 4, 3, 2, 2],
+  large:   [3, 3, 2, 2, 1],
+}
 const GAP = 8
+const SKELETON_COUNT = 20
+
+function getColumns(density: Density, width: number): number {
+  const [c1280, c1024, c768, c480, c0] = COLUMNS[density]
+  if (width >= 1280) return c1280
+  if (width >= 1024) return c1024
+  if (width >= 768)  return c768
+  if (width >= 480)  return c480
+  return c0
+}
+
+function useWindowWidth() {
+  const [width, setWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1280
+  )
+  useEffect(() => {
+    const handler = () => setWidth(window.innerWidth)
+    window.addEventListener('resize', handler)
+    return () => window.removeEventListener('resize', handler)
+  }, [])
+  return width
+}
 
 interface Props {
   photos: PhotoSummary[]
@@ -21,9 +49,9 @@ interface Props {
 export default function PhotoGrid({ photos, density, hasMore, loading, onLoadMore }: Props) {
   const listRef = useRef<HTMLDivElement>(null)
   const [cardSize, setCardSize] = useState(200)
-  const columns = COLUMNS[density]
+  const windowWidth = useWindowWidth()
+  const columns = getColumns(density, windowWidth)
 
-  // Measure container width to calculate square card size
   useEffect(() => {
     const el = listRef.current
     if (!el) return
@@ -36,12 +64,15 @@ export default function PhotoGrid({ photos, density, hasMore, loading, onLoadMor
   }, [columns])
 
   const rows = useMemo(() => {
-    const result: PhotoSummary[][] = []
-    for (let i = 0; i < photos.length; i += columns) {
-      result.push(photos.slice(i, i + columns))
+    const source = loading && photos.length === 0
+      ? Array.from({ length: SKELETON_COUNT }, (_, i) => ({ _id: `sk-${i}`, isSkeleton: true } as PhotoSummary & { isSkeleton?: boolean }))
+      : photos
+    const result: (PhotoSummary & { isSkeleton?: boolean })[][] = []
+    for (let i = 0; i < source.length; i += columns) {
+      result.push(source.slice(i, i + columns))
     }
     return result
-  }, [photos, columns])
+  }, [photos, columns, loading])
 
   const rowHeight = cardSize + GAP
 
@@ -52,7 +83,6 @@ export default function PhotoGrid({ photos, density, hasMore, loading, onLoadMor
     scrollMargin: listRef.current?.offsetTop ?? 0,
   })
 
-  // Trigger load more when we're within 3 rows of the end
   useEffect(() => {
     const items = virtualizer.getVirtualItems()
     const last = items.at(-1)
@@ -61,7 +91,12 @@ export default function PhotoGrid({ photos, density, hasMore, loading, onLoadMor
   }, [virtualizer.getVirtualItems(), hasMore, loading, rows.length, onLoadMore])
 
   if (!loading && photos.length === 0) {
-    return <div className={styles.empty}>No photos yet. <a href="/upload">Upload some →</a></div>
+    return (
+      <div className={styles.empty}>
+        No photos yet.{' '}
+        <a href="/upload">Upload some →</a>
+      </div>
+    )
   }
 
   return (
@@ -82,14 +117,16 @@ export default function PhotoGrid({ photos, density, hasMore, loading, onLoadMor
                 height: cardSize,
               }}
             >
-              {row.map((photo) => (
-                <PhotoCard key={photo._id} photo={photo} />
-              ))}
+              {row.map((photo) =>
+                (photo as { isSkeleton?: boolean }).isSkeleton
+                  ? <PhotoCardSkeleton key={photo._id} />
+                  : <PhotoCard key={photo._id} photo={photo} />
+              )}
             </div>
           )
         })}
       </div>
-      {loading && <div className={styles.loader}>Loading…</div>}
+      {loading && photos.length > 0 && <div className={styles.loader}>Loading…</div>}
     </div>
   )
 }
