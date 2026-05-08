@@ -41,10 +41,10 @@
 
 ## Filtering
 
-- [ ] `GET /api/tags` — distinct tags with counts (aggregation)
-- [ ] `FilterSidebar` component (tags, date range, camera model)
-- [ ] Wire filter state to `GET /api/photos` query params
-- [ ] Active filter chips with remove button
+- [x] `GET /api/tags` — distinct tags with counts (aggregation)
+- [x] `FilterSidebar` component (tags, date range, camera model)
+- [x] Wire filter state to `GET /api/photos` query params
+- [x] Active filter chips with remove button
 
 ## Photo Viewer
 
