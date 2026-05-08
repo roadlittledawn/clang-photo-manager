@@ -1,0 +1,82 @@
+# clang-photo-manager — Task List
+
+## Project Setup
+- [ ] Initialize Next.js 16 project with TypeScript
+- [ ] Configure CSS Modules (global styles, CSS variables for design tokens)
+- [ ] Set up MongoDB connection with Mongoose
+- [ ] Configure AWS S3 client
+- [ ] Set up NextAuth.js (single user, credentials or magic link)
+- [ ] Define Mongoose schemas (Photo, Album)
+- [ ] Configure environment variables (.env.local template)
+
+## Upload
+- [ ] Build `UploadDropzone` component (drag-and-drop + file picker)
+- [ ] Implement client-side SHA-256 hashing via SubtleCrypto
+- [ ] `POST /api/photos/check-duplicate` — hash lookup
+- [ ] Build `DuplicateWarning` modal (side-by-side, skip/keep both)
+- [ ] `POST /api/photos/presign` — generate S3 presigned POST URL
+- [ ] Implement direct browser → S3 upload with XHR progress tracking
+- [ ] `POST /api/photos` — create Photo document, trigger background jobs
+- [ ] EXIF extraction with exifr (update photo doc with exif, GPS, takenAt)
+- [ ] Thumbnail generation with Sharp (sm/md/lg WebP → S3)
+- [ ] RAW file support: dcraw/libraw → JPEG preview → Sharp thumbnails
+- [ ] HEIC/HEIF support via Sharp
+
+## AI
+- [ ] Claude Vision auto-tagging on upload (scene + landmark labels)
+- [ ] Parse Claude response and embed tags into Photo document
+- [ ] NL search intent parsing via Claude (`GET /api/search`)
+
+## Library & Browse
+- [ ] `GET /api/photos` — paginated, cursor-based, filterable
+- [ ] `PhotoGrid` component (virtualized infinite scroll)
+- [ ] `PhotoCard` component (thumbnail, hover state)
+- [ ] Date timeline view (year/month section headers)
+- [ ] View toggle (grid ↔ timeline)
+- [ ] Grid density toggle (compact / default / large)
+
+## Filtering
+- [ ] `GET /api/tags` — distinct tags with counts (aggregation)
+- [ ] `FilterSidebar` component (tags, date range, camera model)
+- [ ] Wire filter state to `GET /api/photos` query params
+- [ ] Active filter chips with remove button
+
+## Photo Viewer
+- [ ] `GET /api/photos/[id]` — single photo detail
+- [ ] `Lightbox` component (fullscreen, prev/next, keyboard nav)
+- [ ] `ExifPanel` component (camera settings, collapsible)
+- [ ] GPS map embed (Mapbox or Leaflet) in ExifPanel
+- [ ] `TagEditor` component (add/remove tags, autocomplete)
+- [ ] `PATCH /api/photos/[id]` — update tags
+
+## Albums
+- [ ] `POST /api/albums` — create album
+- [ ] `GET /api/albums` — list albums
+- [ ] `GET /api/albums/[id]` — album + photos
+- [ ] `PATCH /api/albums/[id]` — rename, set cover photo
+- [ ] `DELETE /api/albums/[id]` — delete album
+- [ ] Albums grid page (`/albums`)
+- [ ] Album detail page (`/albums/[id]`)
+- [ ] Add/remove photos from album (UI + API)
+
+## Sharing
+- [ ] `POST /api/albums/[id]/share` — generate token with expiry
+- [ ] `DELETE /api/albums/[id]/share/[shareId]` — revoke link
+- [ ] `AlbumShareModal` component (generate, copy, revoke)
+- [ ] Public album view (`/share/[token]`) — no auth, presigned S3 URLs
+
+## Search
+- [ ] `/search` page with NL query bar
+- [ ] Wire `GET /api/search` to Claude intent parsing + MongoDB query
+- [ ] Display interpreted tags/filters below search bar
+
+## Settings
+- [ ] `/settings` page (S3 config, Claude API key, account)
+
+## Polish & Non-Functional
+- [ ] `DELETE /api/photos/[id]` — delete photo doc + S3 objects
+- [ ] Loading skeletons for PhotoGrid
+- [ ] Error states (upload failure, S3 error, AI timeout)
+- [ ] Keyboard shortcuts (arrows in lightbox, U for upload, Esc to dismiss)
+- [ ] Mobile / responsive layout
+- [ ] S3 presigned URL TTL management (short-lived URLs for all photo access)
