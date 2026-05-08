@@ -1,13 +1,13 @@
 # clang-photo-manager — Task List
 
 ## Project Setup
-- [ ] Initialize Next.js 16 project with TypeScript
-- [ ] Configure CSS Modules (global styles, CSS variables for design tokens)
-- [ ] Set up MongoDB connection with Mongoose
-- [ ] Configure AWS S3 client
+- [x] Initialize Next.js 16 project with TypeScript
+- [x] Configure CSS Modules (global styles, CSS variables for design tokens)
+- [x] Set up MongoDB connection with Mongoose
+- [x] Configure AWS S3 client
 - [ ] Set up NextAuth.js (single user, credentials or magic link)
-- [ ] Define Mongoose schemas (Photo, Album)
-- [ ] Configure environment variables (.env.local template)
+- [x] Define Mongoose schemas (Photo, Album)
+- [x] Configure environment variables (.env.local template)
 
 ## Upload
 - [ ] Build `UploadDropzone` component (drag-and-drop + file picker)
