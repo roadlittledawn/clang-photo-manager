@@ -10,15 +10,15 @@
 - [x] Configure environment variables (.env.local template)
 
 ## Upload
-- [ ] Build `UploadDropzone` component (drag-and-drop + file picker)
-- [ ] Implement client-side SHA-256 hashing via SubtleCrypto
-- [ ] `POST /api/photos/check-duplicate` — hash lookup
-- [ ] Build `DuplicateWarning` modal (side-by-side, skip/keep both)
-- [ ] `POST /api/photos/presign` — generate S3 presigned POST URL
-- [ ] Implement direct browser → S3 upload with XHR progress tracking
-- [ ] `POST /api/photos` — create Photo document, trigger background jobs
-- [ ] EXIF extraction with exifr (update photo doc with exif, GPS, takenAt)
-- [ ] Thumbnail generation with Sharp (sm/md/lg WebP → S3)
+- [x] Build `UploadDropzone` component (drag-and-drop + file picker)
+- [x] Implement client-side SHA-256 hashing via SubtleCrypto
+- [x] `POST /api/photos/check-duplicate` — hash lookup
+- [x] Build `DuplicateWarning` modal (side-by-side, skip/keep both)
+- [x] `POST /api/photos/presign` — generate S3 presigned POST URL
+- [x] Implement direct browser → S3 upload with XHR progress tracking
+- [x] `POST /api/photos` — create Photo document, trigger background jobs
+- [x] EXIF extraction with exifr (update photo doc with exif, GPS, takenAt)
+- [x] Thumbnail generation with Sharp (sm/md/lg WebP → S3)
 - [ ] RAW file support: dcraw/libraw → JPEG preview → Sharp thumbnails
 - [ ] HEIC/HEIF support via Sharp
 
