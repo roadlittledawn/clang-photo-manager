@@ -31,6 +31,10 @@ export default function TopBar() {
         />
       </form>
 
+      <nav className={styles.nav}>
+        <Link href="/albums" className={styles.navLink}>Albums</Link>
+      </nav>
+
       <div className={styles.actions}>
         <Link href="/upload" className={styles.uploadBtn}>Upload</Link>
       </div>

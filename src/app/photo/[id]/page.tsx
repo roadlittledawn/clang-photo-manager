@@ -4,6 +4,7 @@ import { use, useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ExifPanel from '@/components/viewer/ExifPanel'
+import AlbumPicker from '@/components/albums/AlbumPicker'
 import styles from './page.module.css'
 
 interface Tag { name: string; slug: string; source: 'ai' | 'manual'; confidence?: number }
@@ -36,6 +37,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
   const [data, setData] = useState<PhotoData | null>(null)
   const [loading, setLoading] = useState(true)
   const [panelOpen, setPanelOpen] = useState(true)
+  const [albumPickerOpen, setAlbumPickerOpen] = useState(false)
 
   async function loadPhoto(photoId: string) {
     setLoading(true)
@@ -91,6 +93,24 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
             >
               ↗
             </a>
+          )}
+          {/* Add to album */}
+          {photo && (
+            <div className={styles.pickerWrap}>
+              <button
+                className={`${styles.iconBtn} ${albumPickerOpen ? styles.active : ''}`}
+                onClick={() => setAlbumPickerOpen((p) => !p)}
+                title="Add to album"
+              >
+                ▤
+              </button>
+              {albumPickerOpen && (
+                <AlbumPicker
+                  photoId={photo._id}
+                  onClose={() => setAlbumPickerOpen(false)}
+                />
+              )}
+            </div>
           )}
           {/* Toggle EXIF panel */}
           <button

@@ -65,6 +65,10 @@
   color: var(--color-text-primary);
 }
 
+.pickerWrap {
+  position: relative;
+}
+
 /* Body: image + panel */
 .body {
   display: flex;
