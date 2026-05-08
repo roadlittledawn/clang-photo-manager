@@ -42,7 +42,7 @@
 - Card radius: `6px`
 - Panel radius: `8px`
 - Modal radius: `12px`
-- Standard padding unit: `4px` base (Tailwind `p-1` = 4px)
+- Standard padding unit: `4px` base
 
 ### Thumbnail Grid Sizes
 

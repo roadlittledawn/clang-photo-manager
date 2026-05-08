@@ -4,10 +4,10 @@
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 14 (App Router), TypeScript |
-| Styling | Tailwind CSS |
-| Database | PostgreSQL — Supabase (local dev) / AWS RDS (prod) |
-| ORM | Prisma |
+| Framework | Next.js 16 (App Router), TypeScript |
+| Styling | CSS Modules |
+| Database | MongoDB — local dev / MongoDB Atlas (prod) |
+| ODM | Mongoose |
 | Storage | AWS S3 |
 | Image processing | Sharp (JPEG/HEIC thumbnails + WebP conversion), dcraw or libraw (RAW → JPEG preview) |
 | Dedup | SHA-256 via SubtleCrypto API (client-side, before upload) |
@@ -20,80 +20,68 @@
 
 ## Data Models
 
-```prisma
-model Photo {
-  id                String    @id @default(cuid())
-  s3Key             String    @unique        // originals/{year}/{month}/{sha256}.{ext}
-  thumbnailKeys     Json                     // { sm, md, lg } → S3 keys
-  filename          String
-  mimeType          String
-  sha256            String    @unique
-  sizeBytes         Int
-  width             Int?
-  height            Int?
-  takenAt           DateTime?               // from EXIF DateTimeOriginal
-  uploadedAt        DateTime  @default(now())
-  exif              Json?                   // full EXIF blob from exifr
-  gpsLat            Float?
-  gpsLng            Float?
-  aiTagsGeneratedAt DateTime?
-  tags              PhotoTag[]
-  albums            PhotoAlbum[]
+MongoDB collections and Mongoose schemas. Tags are embedded directly in Photo documents — this avoids joins for the common read path and suits the single-user, document-shaped data well.
+
+```typescript
+// Photo document
+interface IPhotoTag {
+  name: string;
+  slug: string;
+  source: 'manual' | 'ai';
+  confidence?: number; // 0–1 for AI tags; undefined for manual
 }
 
-model Tag {
-  id     String     @id @default(cuid())
-  name   String     @unique
-  slug   String     @unique
-  source TagSource
-  photos PhotoTag[]
+interface IThumbnailKeys {
+  sm: string; // S3 key — 400px WebP
+  md: string; // S3 key — 1200px WebP
+  lg: string; // S3 key — 2400px WebP
 }
 
-enum TagSource {
-  manual
-  ai
+interface IPhoto {
+  _id: ObjectId;
+  s3Key: string;          // originals/{year}/{month}/{sha256}.{ext}
+  thumbnailKeys: IThumbnailKeys;
+  filename: string;
+  mimeType: string;
+  sha256: string;         // unique index
+  sizeBytes: number;
+  width?: number;
+  height?: number;
+  takenAt?: Date;         // from EXIF DateTimeOriginal
+  uploadedAt: Date;
+  exif?: Record<string, unknown>; // full EXIF blob from exifr
+  gpsLat?: number;
+  gpsLng?: number;
+  aiTagsGeneratedAt?: Date;
+  tags: IPhotoTag[];      // embedded — no separate collection needed
 }
 
-model PhotoTag {
-  photo      Photo  @relation(fields: [photoId], references: [id], onDelete: Cascade)
-  photoId    String
-  tag        Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
-  tagId      String
-  confidence Float?                         // 0–1 for AI tags; null for manual
-
-  @@id([photoId, tagId])
+// Album document
+interface IAlbumShare {
+  _id: ObjectId;
+  token: string;          // unique index
+  expiresAt: Date;
+  createdAt: Date;
 }
 
-model Album {
-  id           String       @id @default(cuid())
-  name         String
-  slug         String       @unique
-  coverPhotoId String?
-  createdAt    DateTime     @default(now())
-  photos       PhotoAlbum[]
-  shares       AlbumShare[]
-}
-
-model PhotoAlbum {
-  photo    Photo  @relation(fields: [photoId], references: [id], onDelete: Cascade)
-  photoId  String
-  album    Album  @relation(fields: [albumId], references: [id], onDelete: Cascade)
-  albumId  String
-  addedAt  DateTime @default(now())
-  position Int
-
-  @@id([photoId, albumId])
-}
-
-model AlbumShare {
-  id        String    @id @default(cuid())
-  album     Album     @relation(fields: [albumId], references: [id], onDelete: Cascade)
-  albumId   String
-  token     String    @unique @default(cuid())
-  expiresAt DateTime
-  createdAt DateTime  @default(now())
+interface IAlbum {
+  _id: ObjectId;
+  name: string;
+  slug: string;           // unique index
+  coverPhotoId?: ObjectId;
+  photoIds: ObjectId[];   // ordered list of photo references
+  shares: IAlbumShare[]; // embedded — share tokens live inside the album doc
+  createdAt: Date;
 }
 ```
+
+**Indexes:**
+- `Photo.sha256` — unique (dedup check)
+- `Photo.takenAt` — for date-range queries and timeline sort
+- `Photo.tags.slug` — for tag filter queries
+- `Photo.gpsLat, Photo.gpsLng` — for potential geo queries
+- `Album.slug` — unique
+- `Album.shares.token` — unique (share link lookup)
 
 ---
 
@@ -120,21 +108,21 @@ thumbnails/{sha256}/lg.webp     (2400px longest edge)
 1. Client: hash file via SubtleCrypto SHA-256
 2. POST /api/photos/check-duplicate { sha256 }
    → 200 { exists: false }
-   → 200 { exists: true, photo: { id, thumbnailKeys, takenAt, ... } }
+   → 200 { exists: true, photo: { _id, thumbnailKeys, takenAt, ... } }
 3. If duplicate → render DuplicateWarning modal
    → user picks "Skip" (abort) or "Keep Both" (continue with new record)
 4. POST /api/photos/presign { filename, mimeType, sha256 }
    → returns { uploadUrl, s3Key, fields } (presigned POST)
 5. Browser PUTs file directly to S3 using presigned URL
 6. POST /api/photos { s3Key, filename, mimeType, sha256, sizeBytes }
-   → creates Photo DB record
+   → creates Photo document in MongoDB
    → enqueues background jobs:
-      a. Extract EXIF with exifr; PATCH photo record with exif, gpsLat, gpsLng, takenAt
-      b. Generate thumbnails with Sharp (or dcraw for RAW) → upload to S3 → PATCH thumbnailKeys
-      c. Call Claude Vision with md thumbnail → parse tags → create Tag + PhotoTag records
+      a. Extract EXIF with exifr; update photo with exif, gpsLat, gpsLng, takenAt
+      b. Generate thumbnails with Sharp (or dcraw for RAW) → upload to S3 → update thumbnailKeys
+      c. Call Claude Vision with md thumbnail → parse tags → push into photo.tags[]
 ```
 
-Background jobs run as Next.js Route Handler async tasks or a lightweight queue (e.g. BullMQ + Redis, or Supabase Edge Functions). Photos appear in the grid immediately after step 6; thumbnails and tags populate asynchronously.
+Background jobs run as Next.js Route Handler async tasks or a lightweight queue (e.g. BullMQ + Redis). Photos appear in the grid immediately after step 6; thumbnails and tags populate asynchronously.
 
 ---
 
@@ -165,9 +153,13 @@ Return only valid JSON.`,
     ],
   }],
 });
-```
 
-Tags are stored in the `Tag` table with `source: "ai"` and confidence scores in `PhotoTag.confidence`.
+// Tags are embedded directly into the Photo document
+await Photo.findByIdAndUpdate(photoId, {
+  $push: { tags: { $each: parsedTags } },
+  aiTagsGeneratedAt: new Date(),
+});
+```
 
 ### Natural Language Search
 
@@ -184,7 +176,7 @@ Return: { "tags": string[], "dateHint": { "year"?: number, "season"?: string, "a
 Return only valid JSON.`,
   }],
 });
-// Use intent to build Prisma WHERE clause filtering PhotoTag and Photo fields
+// Use intent to build a MongoDB query filtering on tags.slug, takenAt, etc.
 ```
 
 ---
@@ -195,12 +187,12 @@ Return only valid JSON.`,
 |---|---|---|---|
 | POST | `/api/photos/check-duplicate` | Required | Check SHA-256 against DB |
 | POST | `/api/photos/presign` | Required | Return presigned S3 POST URL |
-| POST | `/api/photos` | Required | Create photo record, trigger background jobs |
+| POST | `/api/photos` | Required | Create photo document, trigger background jobs |
 | GET | `/api/photos` | Required | Paginated list; query params: `cursor`, `limit`, `tags`, `dateFrom`, `dateTo`, `camera` |
 | GET | `/api/photos/[id]` | Required | Single photo with EXIF, tags, album membership |
 | PATCH | `/api/photos/[id]` | Required | Update tags, album membership |
-| DELETE | `/api/photos/[id]` | Required | Delete photo record + S3 objects |
-| GET | `/api/tags` | Required | All tags with counts |
+| DELETE | `/api/photos/[id]` | Required | Delete photo document + S3 objects |
+| GET | `/api/tags` | Required | Distinct tag names with counts (aggregation) |
 | POST | `/api/albums` | Required | Create album |
 | GET | `/api/albums` | Required | List albums |
 | GET | `/api/albums/[id]` | Required | Album + photos |
@@ -217,5 +209,5 @@ Return only valid JSON.`,
 
 - **NextAuth.js** with a single-user credential provider or magic link (email).
 - All `/api/*` routes except `/share/[token]` require a valid session.
-- The public `/share/[token]` page is a Next.js App Router page that reads the `AlbumShare` record server-side, validates `expiresAt`, and renders photos from S3 using temporary signed URLs.
+- The public `/share/[token]` page is a Next.js App Router page that looks up the `AlbumShare` subdocument by token, validates `expiresAt`, and renders photos from S3 using temporary signed URLs.
 - S3 bucket is private; all photo URLs served to clients (including the public share page) are pre-signed with short TTLs (e.g. 1 hour).
