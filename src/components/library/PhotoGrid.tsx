@@ -44,9 +44,12 @@ interface Props {
   hasMore: boolean
   loading: boolean
   onLoadMore: () => void
+  selectMode?: boolean
+  selectedIds?: Set<string>
+  onToggleSelect?: (id: string) => void
 }
 
-export default function PhotoGrid({ photos, density, hasMore, loading, onLoadMore }: Props) {
+export default function PhotoGrid({ photos, density, hasMore, loading, onLoadMore, selectMode, selectedIds, onToggleSelect }: Props) {
   const listRef = useRef<HTMLDivElement>(null)
   const [cardSize, setCardSize] = useState(200)
   const windowWidth = useWindowWidth()
@@ -120,7 +123,13 @@ export default function PhotoGrid({ photos, density, hasMore, loading, onLoadMor
               {row.map((photo) =>
                 (photo as { isSkeleton?: boolean }).isSkeleton
                   ? <PhotoCardSkeleton key={photo._id} />
-                  : <PhotoCard key={photo._id} photo={photo} />
+                  : <PhotoCard
+                      key={photo._id}
+                      photo={photo}
+                      selectMode={selectMode}
+                      selected={selectedIds?.has(photo._id)}
+                      onToggleSelect={onToggleSelect}
+                    />
               )}
             </div>
           )

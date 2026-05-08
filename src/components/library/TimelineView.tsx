@@ -13,6 +13,9 @@ interface Props {
   hasMore: boolean
   loading: boolean
   onLoadMore: () => void
+  selectMode?: boolean
+  selectedIds?: Set<string>
+  onToggleSelect?: (id: string) => void
 }
 
 interface TimelineSection {
@@ -34,7 +37,7 @@ function groupByMonth(photos: PhotoSummary[]): TimelineSection[] {
   return Array.from(map.entries()).map(([label, photos]) => ({ label, photos }))
 }
 
-export default function TimelineView({ photos, density, hasMore, loading, onLoadMore }: Props) {
+export default function TimelineView({ photos, density, hasMore, loading, onLoadMore, selectMode, selectedIds, onToggleSelect }: Props) {
   const columns = COLUMNS[density]
   const sections = useMemo(() => groupByMonth(photos), [photos])
   const sentinelRef = useRef<HTMLDivElement>(null)
@@ -63,7 +66,13 @@ export default function TimelineView({ photos, density, hasMore, loading, onLoad
             }}
           >
             {section.photos.map((photo) => (
-              <PhotoCard key={photo._id} photo={photo} />
+              <PhotoCard
+                key={photo._id}
+                photo={photo}
+                selectMode={selectMode}
+                selected={selectedIds?.has(photo._id)}
+                onToggleSelect={onToggleSelect}
+              />
             ))}
           </div>
         </div>

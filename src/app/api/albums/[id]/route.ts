@@ -70,7 +70,7 @@ export async function PATCH(req: Request, { params }: RouteContext) {
 
   const { id } = await params
   const body = await req.json()
-  const { name, coverPhotoId, addPhotoId, removePhotoId } = body
+  const { name, coverPhotoId, addPhotoId, addPhotoIds, removePhotoId } = body
 
   await connectDB()
   const album = await Album.findById(id)
@@ -84,6 +84,12 @@ export async function PATCH(req: Request, { params }: RouteContext) {
     const oid = new Types.ObjectId(addPhotoId)
     const already = album.photoIds.some((pid) => pid.equals(oid))
     if (!already) album.photoIds.push(oid)
+  }
+
+  if (addPhotoIds?.length) {
+    const existing = new Set(album.photoIds.map((p: Types.ObjectId) => p.toString()))
+    const newIds = (addPhotoIds as string[]).filter((id: string) => !existing.has(id))
+    album.photoIds.push(...newIds.map((id: string) => new Types.ObjectId(id)))
   }
 
   if (removePhotoId) {

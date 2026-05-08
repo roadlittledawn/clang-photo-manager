@@ -13,9 +13,37 @@ interface Props {
   onDensityChange: (d: Density) => void
   onFilterToggle?: () => void
   activeFilterCount?: number
+  selectMode?: boolean
+  selectedCount?: number
+  onSelectModeToggle?: () => void
+  onAddToAlbum?: () => void
 }
 
-export default function Toolbar({ view, density, photoCount, onViewChange, onDensityChange, onFilterToggle, activeFilterCount = 0 }: Props) {
+export default function Toolbar({
+  view, density, photoCount, onViewChange, onDensityChange,
+  onFilterToggle, activeFilterCount = 0,
+  selectMode, selectedCount = 0, onSelectModeToggle, onAddToAlbum,
+}: Props) {
+  if (selectMode) {
+    return (
+      <div className={styles.toolbar}>
+        <span className={styles.selectCount}>
+          {selectedCount} selected
+        </span>
+        <button
+          className={styles.addToAlbumBtn}
+          onClick={onAddToAlbum}
+          disabled={selectedCount === 0}
+        >
+          Add to Album
+        </button>
+        <button className={styles.cancelBtn} onClick={onSelectModeToggle}>
+          Cancel
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className={styles.toolbar}>
       {/* View toggle */}
@@ -53,6 +81,12 @@ export default function Toolbar({ view, density, photoCount, onViewChange, onDen
       {onFilterToggle && (
         <button className={styles.filterBtn} onClick={onFilterToggle} aria-label="Toggle filters">
           Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+        </button>
+      )}
+
+      {onSelectModeToggle && (
+        <button className={styles.selectBtn} onClick={onSelectModeToggle}>
+          Select
         </button>
       )}
     </div>

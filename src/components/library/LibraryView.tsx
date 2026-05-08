@@ -8,6 +8,7 @@ import TimelineView from './TimelineView'
 import FilterSidebar, { Filters } from './FilterSidebar'
 import FilterChips from './FilterChips'
 import { PhotoSummary } from './PhotoCard'
+import BulkAddToAlbumModal from '../albums/BulkAddToAlbumModal'
 import styles from './LibraryView.module.css'
 
 const PAGE_SIZE = 50
@@ -23,8 +24,24 @@ export default function LibraryView() {
   const [density, setDensity] = useState<Density>('default')
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
+  const [selectMode, setSelectMode] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [bulkAlbumOpen, setBulkAlbumOpen] = useState(false)
   const fetchingRef = useRef(false)
   const filtersRef = useRef<Filters>(EMPTY_FILTERS)
+
+  function toggleSelect(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) { next.delete(id) } else { next.add(id) }
+      return next
+    })
+  }
+
+  function exitSelectMode() {
+    setSelectMode(false)
+    setSelectedIds(new Set())
+  }
 
   const activeFilterCount =
     filters.tags.length +
@@ -124,6 +141,10 @@ export default function LibraryView() {
           onDensityChange={setDensity}
           onFilterToggle={() => setMobileFilterOpen(true)}
           activeFilterCount={activeFilterCount}
+          selectMode={selectMode}
+          selectedCount={selectedIds.size}
+          onSelectModeToggle={selectMode ? exitSelectMode : () => setSelectMode(true)}
+          onAddToAlbum={() => setBulkAlbumOpen(true)}
         />
 
         <FilterChips filters={filters} onChange={handleFilterChange} />
@@ -135,6 +156,9 @@ export default function LibraryView() {
             hasMore={!!nextCursor}
             loading={loading}
             onLoadMore={loadMore}
+            selectMode={selectMode}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelect}
           />
         ) : (
           <TimelineView
@@ -143,6 +167,17 @@ export default function LibraryView() {
             hasMore={!!nextCursor}
             loading={loading}
             onLoadMore={loadMore}
+            selectMode={selectMode}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelect}
+          />
+        )}
+
+        {bulkAlbumOpen && (
+          <BulkAddToAlbumModal
+            photoIds={Array.from(selectedIds)}
+            onClose={() => setBulkAlbumOpen(false)}
+            onDone={() => { setBulkAlbumOpen(false); exitSelectMode() }}
           />
         )}
       </main>

@@ -13,6 +13,9 @@ export interface PhotoSummary {
 
 interface Props {
   photo: PhotoSummary
+  selectMode?: boolean
+  selected?: boolean
+  onToggleSelect?: (id: string) => void
 }
 
 function formatDate(iso: string | null): string {
@@ -24,11 +27,11 @@ function formatDate(iso: string | null): string {
   })
 }
 
-export default function PhotoCard({ photo }: Props) {
+export default function PhotoCard({ photo, selectMode, selected, onToggleSelect }: Props) {
   const tagCount = photo.tags?.length ?? 0
 
-  return (
-    <Link href={`/photo/${photo._id}`} className={styles.card} title={photo.filename}>
+  const inner = (
+    <>
       {photo.thumbnailUrl ? (
         <img
           className={styles.img}
@@ -46,6 +49,33 @@ export default function PhotoCard({ photo }: Props) {
           <span className={styles.tagCount}>{tagCount} tag{tagCount !== 1 ? 's' : ''}</span>
         )}
       </div>
+      {selectMode && (
+        <div className={`${styles.checkbox} ${selected ? styles.checkboxSelected : ''}`}>
+          {selected && <span className={styles.checkmark}>✓</span>}
+        </div>
+      )}
+    </>
+  )
+
+  if (selectMode) {
+    return (
+      <div
+        className={`${styles.card} ${selected ? styles.cardSelected : ''}`}
+        title={photo.filename}
+        onClick={() => onToggleSelect?.(photo._id)}
+        role="checkbox"
+        aria-checked={selected}
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') onToggleSelect?.(photo._id) }}
+      >
+        {inner}
+      </div>
+    )
+  }
+
+  return (
+    <Link href={`/photo/${photo._id}`} className={styles.card} title={photo.filename}>
+      {inner}
     </Link>
   )
 }

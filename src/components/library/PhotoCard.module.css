@@ -63,3 +63,37 @@
   color: var(--color-border);
   font-size: 24px;
 }
+
+/* Selection ring */
+.card.cardSelected {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* Checkbox circle in top-left */
+.checkbox {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.85);
+  background: rgba(0,0,0,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.1s, border-color 0.1s;
+  pointer-events: none;
+}
+
+.checkbox.checkboxSelected {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.checkmark {
+  font-size: 12px;
+  color: #fff;
+  line-height: 1;
+}
