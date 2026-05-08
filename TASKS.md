@@ -48,13 +48,13 @@
 
 ## Photo Viewer
 
-- [ ] `GET /api/photos/[id]` — single photo detail
-- [ ] `Lightbox` component (fullscreen, prev/next, keyboard nav)
-- [ ] Button to open just photo file in original dimensions in new tab
-- [ ] `ExifPanel` component (camera settings, collapsible)
-- [ ] GPS map embed (Mapbox or Leaflet) in ExifPanel
-- [ ] `TagEditor` component (add/remove tags, autocomplete)
-- [ ] `PATCH /api/photos/[id]` — update tags
+- [x] `GET /api/photos/[id]` — single photo detail
+- [x] `Lightbox` component (fullscreen, prev/next, keyboard nav)
+- [x] Button to open just photo file in original dimensions in new tab
+- [x] `ExifPanel` component (camera settings, collapsible)
+- [x] GPS map embed (Mapbox or Leaflet) in ExifPanel
+- [x] `TagEditor` component (add/remove tags, autocomplete)
+- [x] `PATCH /api/photos/[id]` — update tags
 
 ## Albums
 
