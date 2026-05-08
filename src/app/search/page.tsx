@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import TopBar from '@/components/layout/TopBar'
 import PhotoCard, { PhotoSummary } from '@/components/library/PhotoCard'
+import { SearchIcon } from '@/components/ui/icons'
 import styles from './page.module.css'
 
 export default function SearchPage() {
@@ -100,7 +101,7 @@ function SearchContent() {
         {/* Search bar */}
         <form className={styles.searchForm} onSubmit={handleSubmit}>
           <div className={styles.inputWrap}>
-            <span className={styles.searchIcon} aria-hidden>⌕</span>
+            <span className={styles.searchIcon}><SearchIcon size={18} /></span>
             <input
               ref={inputRef}
               className={styles.input}
@@ -160,7 +161,7 @@ function SearchContent() {
         {/* Empty state before any search */}
         {!submitted && !loading && (
           <div className={styles.emptyState}>
-            <div className={styles.emptyIcon}>⌕</div>
+            <div className={styles.emptyIcon}><SearchIcon size={48} /></div>
             <p className={styles.emptyHint}>
               Search by subject, location, date, or describe what you're looking for in plain English.
             </p>

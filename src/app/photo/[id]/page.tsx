@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ExifPanel from '@/components/viewer/ExifPanel'
 import AlbumPicker from '@/components/albums/AlbumPicker'
+import { BackArrowIcon, ExternalLinkIcon, AlbumAddIcon, InfoIcon, ChevronLeftIcon, ChevronRightIcon } from '@/components/ui/icons'
 import styles from './page.module.css'
 
 interface Tag { name: string; slug: string; source: 'ai' | 'manual'; confidence?: number }
@@ -79,7 +80,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
     <div className={styles.page}>
       {/* Top bar */}
       <div className={styles.topbar}>
-        <Link href="/" className={styles.back}>← Library</Link>
+        <Link href="/" className={styles.back}><BackArrowIcon size={14} /> Library</Link>
         <span className={styles.filename}>{photo?.filename ?? ''}</span>
         <div className={styles.actions}>
           {/* Open original in new tab */}
@@ -91,7 +92,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
               className={styles.iconBtn}
               title="Open original file"
             >
-              ↗
+              <ExternalLinkIcon size={15} />
             </a>
           )}
           {/* Add to album */}
@@ -102,7 +103,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
                 onClick={() => setAlbumPickerOpen((p) => !p)}
                 title="Add to album"
               >
-                ▤
+                <AlbumAddIcon size={15} />
               </button>
               {albumPickerOpen && (
                 <AlbumPicker
@@ -119,7 +120,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
             title="Toggle info panel (I)"
             aria-pressed={panelOpen}
           >
-            ℹ
+            <InfoIcon size={15} />
           </button>
         </div>
       </div>
@@ -145,7 +146,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
             disabled={!data?.prevId}
             aria-label="Previous photo"
           >
-            ‹
+            <ChevronLeftIcon size={20} />
           </button>
           <button
             className={`${styles.navBtn} ${styles.next}`}
@@ -153,7 +154,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
             disabled={!data?.nextId}
             aria-label="Next photo"
           >
-            ›
+            <ChevronRightIcon size={20} />
           </button>
         </div>
 

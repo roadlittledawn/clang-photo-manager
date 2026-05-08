@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { SearchIcon } from '@/components/ui/icons'
 import styles from './TopBar.module.css'
 
 export default function TopBar() {
@@ -20,7 +21,7 @@ export default function TopBar() {
       <Link href="/" className={styles.logo}>clang</Link>
 
       <form className={styles.search} onSubmit={handleSearch} role="search">
-        <span className={styles.searchIcon} aria-hidden>⌕</span>
+        <span className={styles.searchIcon}><SearchIcon size={14} /></span>
         <input
           className={styles.searchInput}
           type="search"

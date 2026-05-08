@@ -19,6 +19,9 @@
 }
 
 .back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
   transition: color 0.15s;
