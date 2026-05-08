@@ -58,21 +58,21 @@
 
 ## Albums
 
-- [ ] `POST /api/albums` — create album
-- [ ] `GET /api/albums` — list albums
-- [ ] `GET /api/albums/[id]` — album + photos
-- [ ] `PATCH /api/albums/[id]` — rename, set cover photo
-- [ ] `DELETE /api/albums/[id]` — delete album
-- [ ] Albums grid page (`/albums`)
-- [ ] Album detail page (`/albums/[id]`)
-- [ ] Add/remove photos from album (UI + API)
+- [x] `POST /api/albums` — create album
+- [x] `GET /api/albums` — list albums
+- [x] `GET /api/albums/[id]` — album + photos
+- [x] `PATCH /api/albums/[id]` — rename, set cover photo
+- [x] `DELETE /api/albums/[id]` — delete album
+- [x] Albums grid page (`/albums`)
+- [x] Album detail page (`/albums/[id]`)
+- [x] Add/remove photos from album (UI + API)
 
 ## Sharing
 
-- [ ] `POST /api/albums/[id]/share` — generate token with expiry
-- [ ] `DELETE /api/albums/[id]/share/[shareId]` — revoke link
-- [ ] `AlbumShareModal` component (generate, copy, revoke)
-- [ ] Public album view (`/share/[token]`) — no auth, presigned S3 URLs
+- [x] `POST /api/albums/[id]/share` — generate token with expiry
+- [x] `DELETE /api/albums/[id]/share/[shareId]` — revoke link
+- [x] `AlbumShareModal` component (generate, copy, revoke)
+- [x] Public album view (`/share/[token]`) — no auth, presigned S3 URLs
 
 ## Search
 
@@ -86,7 +86,7 @@
 
 ## Polish & Non-Functional
 
-- [ ] `DELETE /api/photos/[id]` — delete photo doc + S3 objects
+- [x] `DELETE /api/photos/[id]` — delete photo doc + S3 objects
 - [ ] Loading skeletons for PhotoGrid
 - [ ] Error states (upload failure, S3 error, AI timeout)
 - [ ] Keyboard shortcuts (arrows in lightbox, U for upload, Esc to dismiss)

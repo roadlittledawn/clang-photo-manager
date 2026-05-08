@@ -9,6 +9,7 @@ export default auth((req) => {
   const isPublic =
     pathname.startsWith('/login') ||
     pathname.startsWith('/share/') ||
+    pathname.startsWith('/api/share/') ||
     pathname.startsWith('/api/auth')
 
   if (!isLoggedIn && !isPublic) {
