@@ -1,5 +1,5 @@
 /**
- * Server-side photo processing: EXIF extraction + thumbnail generation.
+ * Server-side photo processing: EXIF extraction + thumbnail generation + AI tagging.
  * Called inside after() so it runs after the API response is sent.
  */
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
@@ -7,6 +7,7 @@ import sharp from 'sharp'
 import { s3, S3_BUCKET } from './s3'
 import { connectDB } from './mongodb'
 import { Photo } from '@/models/Photo'
+import { tagPhoto } from './tagging'
 
 const THUMBNAIL_SIZES = [
   { name: 'sm', px: 400 },
@@ -97,4 +98,9 @@ export async function processPhoto(photoId: string, s3Key: string): Promise<void
   if (imageHeight) update.height = imageHeight
 
   await Photo.findByIdAndUpdate(photoId, update)
+
+  // AI tagging — uses the md thumbnail (best balance of detail vs size)
+  if (thumbnailKeys.md) {
+    await tagPhoto(photoId, thumbnailKeys.md)
+  }
 }
