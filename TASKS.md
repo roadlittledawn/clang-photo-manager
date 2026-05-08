@@ -28,12 +28,12 @@
 - [x] NL search intent parsing via Claude (`GET /api/search`)
 
 ## Library & Browse
-- [ ] `GET /api/photos` — paginated, cursor-based, filterable
-- [ ] `PhotoGrid` component (virtualized infinite scroll)
-- [ ] `PhotoCard` component (thumbnail, hover state)
-- [ ] Date timeline view (year/month section headers)
-- [ ] View toggle (grid ↔ timeline)
-- [ ] Grid density toggle (compact / default / large)
+- [x] `GET /api/photos` — paginated, cursor-based, filterable
+- [x] `PhotoGrid` component (virtualized infinite scroll)
+- [x] `PhotoCard` component (thumbnail, hover state)
+- [x] Date timeline view (year/month section headers)
+- [x] View toggle (grid ↔ timeline)
+- [x] Grid density toggle (compact / default / large)
 
 ## Filtering
 - [ ] `GET /api/tags` — distinct tags with counts (aggregation)
