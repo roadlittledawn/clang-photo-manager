@@ -8,7 +8,11 @@ import styles from './page.module.css'
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get('callbackUrl') ?? '/'
+  // Strip origin so a full URL (e.g. from NextAuth using NEXTAUTH_URL=localhost)
+  // never redirects to the wrong host, and no open-redirect is possible.
+  const raw = searchParams.get('callbackUrl') ?? '/'
+  let callbackUrl = '/'
+  try { callbackUrl = raw.startsWith('/') ? raw : new URL(raw).pathname } catch { /* keep '/' */ }
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
