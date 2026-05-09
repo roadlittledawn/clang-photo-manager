@@ -77,3 +77,25 @@
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
 }
+
+/* Mobile: full-width panel stacked below the image */
+@media (max-width: 767px) {
+  .panel {
+    width: 100%;
+    flex-shrink: 0;
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+    transition: height 0.2s ease, opacity 0.2s ease;
+  }
+
+  .panel.collapsed {
+    height: 0;
+    overflow: hidden;
+    opacity: 0;
+    border-top: none;
+  }
+
+  .inner {
+    min-width: unset;
+  }
+}
