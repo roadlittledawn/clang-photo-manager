@@ -66,7 +66,7 @@ const PhotoSchema = new Schema<IPhoto>(
   { timestamps: false }
 )
 
-PhotoSchema.index({ takenAt: -1 })
+PhotoSchema.index({ takenAt: -1, _id: -1 })
 PhotoSchema.index({ 'tags.slug': 1 })
 PhotoSchema.index({ gpsLat: 1, gpsLng: 1 })
 

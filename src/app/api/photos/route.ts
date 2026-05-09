@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { after } from 'next/server'
 import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import mongoose from 'mongoose'
 import { auth } from '@/auth'
 import { connectDB } from '@/lib/mongodb'
 import { s3, S3_BUCKET } from '@/lib/s3'
@@ -40,8 +41,22 @@ export async function GET(req: Request) {
     filter['exif.Model'] = new RegExp(camera, 'i')
   }
 
+  // Compound cursor: encodes { takenAt: ISO string | null, _id: string }
+  // Required because sort is takenAt:-1,_id:-1 but _id encodes upload time, not takenAt.
+  // Photos uploaded recently but taken long ago would otherwise vanish after page 1.
   if (cursor) {
-    filter._id = { $lt: cursor }
+    try {
+      const { takenAt: ct, _id: cid } = JSON.parse(
+        Buffer.from(cursor, 'base64url').toString()
+      ) as { takenAt: string | null; _id: string }
+      const oid = new mongoose.Types.ObjectId(cid)
+      const cursorCond = ct != null
+        ? { $or: [{ takenAt: { $lt: new Date(ct) } }, { takenAt: new Date(ct), _id: { $lt: oid } }] }
+        : { takenAt: null, _id: { $lt: oid } }
+      filter.$and = [...(filter.$and ?? []), cursorCond]
+    } catch {
+      // malformed cursor — ignore, return first page
+    }
   }
 
   const photos = await Photo.find(filter)
@@ -69,10 +84,15 @@ export async function GET(req: Request) {
     })
   )
 
-  return NextResponse.json({
-    photos: photosWithUrls,
-    nextCursor: hasMore ? String(photos[photos.length - 1]._id) : null,
-  })
+  const last = photos[photos.length - 1]
+  const nextCursor = hasMore
+    ? Buffer.from(JSON.stringify({
+        takenAt: last.takenAt ? (last.takenAt as Date).toISOString() : null,
+        _id: String(last._id),
+      })).toString('base64url')
+    : null
+
+  return NextResponse.json({ photos: photosWithUrls, nextCursor })
 }
 
 export async function POST(req: Request) {
