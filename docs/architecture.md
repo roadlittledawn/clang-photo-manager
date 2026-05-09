@@ -57,7 +57,7 @@ Single document. Created on first password change via `/settings`.
 | GET | `/api/albums` | ✓ | List albums with presigned cover URLs |
 | POST | `/api/albums` | ✓ | Create album |
 | GET | `/api/albums/[id]` | ✓ | Album + paginated photos (offset-based) |
-| PATCH | `/api/albums/[id]` | ✓ | Rename / set cover / add+remove photos |
+| PATCH | `/api/albums/[id]` | ✓ | Rename / set cover / add photo (`addPhotoId`) / bulk-add photos (`addPhotoIds[]`) / remove photo |
 | DELETE | `/api/albums/[id]` | ✓ | Delete album (photos stay in library) |
 | POST | `/api/albums/[id]/share` | ✓ | Generate share token |
 | GET | `/api/albums/[id]/share` | ✓ | List active shares |
@@ -99,3 +99,5 @@ Session is a JWT; `auth()` is called at the top of every protected API route.
 - **Function timeout**: Large file processing (EXIF + 3 thumbnail sizes) can take 5–15s for large RAW files. Vercel Pro/Enterprise plans have longer function timeouts. With free plan, processing may time out for very large files — thumbnails and tags would not be generated but the original is already safely in S3.
 - **MongoDB connection pooling**: The `src/lib/mongodb.ts` uses a cached global connection to survive Next.js hot reloads in dev and cold starts in serverless.
 - **Leaflet SSR**: `GpsMap` uses `dynamic(() => import('./GpsMap'), { ssr: false })` because Leaflet requires browser APIs.
+- **proxy.ts**: Next.js 16 renamed `middleware.ts` to `proxy.ts`. Functionality is identical.
+- **useSearchParams()**: Any client component using `useSearchParams()` must be wrapped in a `<Suspense>` boundary, or the build will fail during static prerendering. Pattern: split into an inner component that calls the hook and an outer page that wraps it in `<Suspense>`.

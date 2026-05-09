@@ -38,6 +38,12 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 
 // cookies() and headers() are async
 const cookieStore = await cookies()
+
+// useSearchParams() requires a Suspense boundary — split into inner + outer component
+'use client'
+import { Suspense } from 'react'
+function Inner() { const p = useSearchParams(); ... }
+export default function Page() { return <Suspense><Inner /></Suspense> }
 ```
 
 ## Project conventions
@@ -54,7 +60,7 @@ const cookieStore = await cookies()
 | File | Purpose |
 |---|---|
 | `src/auth.ts` | NextAuth v5 config; checks AppSettings.passwordHash first, then env var |
-| `src/middleware.ts` | Route protection; public: `/login`, `/share/*`, `/api/share/*`, `/api/auth` |
+| `src/proxy.ts` | Route protection (Next.js 16 renamed middleware → proxy); public: `/login`, `/share/*`, `/api/share/*`, `/api/auth` |
 | `src/lib/mongodb.ts` | Cached Mongoose connection |
 | `src/lib/s3.ts` | S3Client singleton |
 | `src/lib/anthropic.ts` | Anthropic client singleton |

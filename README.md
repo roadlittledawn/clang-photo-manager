@@ -10,7 +10,7 @@ A personal photo library manager. Upload, organize, and search your photo collec
 - **Photo viewer** — fullscreen lightbox with EXIF panel, GPS map, and tag editor
 - **AI tagging** — Claude Vision auto-tags scene, subjects, and landmarks on upload
 - **NL search** — describe what you're looking for in plain English; Claude parses intent
-- **Albums** — create/rename/delete; add/remove photos; set cover photo
+- **Albums** — create/rename/delete; add/remove individual photos; bulk-select photos from the library grid and add to an album in one step; search albums by name; set cover photo
 - **Sharing** — generate time-limited public links for albums (no auth required for viewer)
 - **Settings** — config status dashboard; change password at runtime
 
@@ -57,6 +57,12 @@ cp .env.local.example .env.local
 node -e "const b=require('bcryptjs'); b.hash('yourpassword',12).then(console.log)"
 ```
 
+> **Gotcha:** bcrypt hashes contain `$` signs. In `.env.local`, dotenv expands bare `$` as variable references — escape every `$` with a backslash:
+> ```
+> ADMIN_PASSWORD_HASH=\$2b\$12\$...
+> ```
+> Single quotes do **not** work here; only backslash escaping does.
+
 ### 3. S3 bucket configuration
 
 The bucket must be **private** (block all public access). All photo access uses presigned URLs generated server-side with a 1-hour TTL.
@@ -88,7 +94,9 @@ Open [http://localhost:3000](http://localhost:3000) and log in with your configu
 3. Add all environment variables in the Vercel dashboard
 4. Deploy
 
-The app uses Next.js App Router and is compatible with Vercel's serverless runtime. Image processing (Sharp) runs in API routes — ensure your Vercel plan supports sufficient function execution time for large uploads.
+The app uses Next.js App Router and is compatible with Vercel's serverless runtime. Sharp's native binaries are auto-detected by Vercel — no extra config needed.
+
+> **Function timeout:** Thumbnail generation (EXIF + 3 Sharp sizes) can take 5–15 s for large files. Vercel's free plan has a 10 s limit; very large files may time out during processing. The original is already safely in S3 — only thumbnails and AI tags would be skipped. Upgrade to Pro/Enterprise for the 60 s limit.
 
 ### Self-hosted
 
@@ -109,3 +117,9 @@ See [`docs/architecture.md`](docs/architecture.md) for detailed notes on the dat
 | `←` / `→` | Previous / next photo in viewer |
 | `I` | Toggle EXIF info panel |
 | `Esc` | Close modal / return to library |
+
+## Limitations
+
+- **RAW files** — not supported (requires dcraw/libraw system dependency not available on Vercel)
+- **HEIC/HEIF** — not supported (requires libvips compiled with HEIC support)
+- **Single user only** — no multi-user or team support
