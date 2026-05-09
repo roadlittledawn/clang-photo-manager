@@ -32,6 +32,8 @@ export async function GET(req: Request, { params }: RouteContext) {
     return NextResponse.json({ error: 'Link expired' }, { status: 410 })
   }
 
+  const shareMetadata = (album as { shareMetadata?: boolean }).shareMetadata !== false
+
   const photoIds = (album.photoIds ?? []) as Types.ObjectId[]
   const page    = photoIds.slice(offset, offset + limit)
   const hasMore = offset + limit < photoIds.length
@@ -69,6 +71,7 @@ export async function GET(req: Request, { params }: RouteContext) {
       _id: String(album._id),
       name: album.name,
       photoCount: photoIds.length,
+      shareMetadata,
     },
     photos: photosWithUrls,
     hasMore,

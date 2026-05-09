@@ -23,7 +23,8 @@ interface PhotoDetail {
 interface Props {
   photo: PhotoDetail
   collapsed: boolean
-  onTagsChange: (tags: Tag[]) => void
+  readOnly?: boolean
+  onTagsChange?: (tags: Tag[]) => void
 }
 
 // --- EXIF formatting helpers ---
@@ -58,7 +59,7 @@ function formatDate(iso: string | null): string {
   })
 }
 
-export default function ExifPanel({ photo, collapsed, onTagsChange }: Props) {
+export default function ExifPanel({ photo, collapsed, readOnly, onTagsChange }: Props) {
   const exif = photo.exif ?? {}
 
   const make  = exif.Make  as string | undefined
@@ -110,15 +111,17 @@ export default function ExifPanel({ photo, collapsed, onTagsChange }: Props) {
           </div>
         )}
 
-        {/* Tags */}
-        <div className={styles.section}>
-          <div className={styles.sectionTitle}>Tags</div>
-          <TagEditor
-            photoId={photo._id}
-            tags={photo.tags}
-            onTagsChange={onTagsChange}
-          />
-        </div>
+        {/* Tags — hidden in read-only share view */}
+        {!readOnly && onTagsChange && (
+          <div className={styles.section}>
+            <div className={styles.sectionTitle}>Tags</div>
+            <TagEditor
+              photoId={photo._id}
+              tags={photo.tags}
+              onTagsChange={onTagsChange}
+            />
+          </div>
+        )}
 
       </div>
     </aside>

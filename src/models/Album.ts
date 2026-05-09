@@ -13,6 +13,7 @@ export interface IAlbum extends Document {
   coverPhotoId?: Types.ObjectId
   photoIds: Types.ObjectId[]
   shares: IAlbumShare[]
+  shareMetadata: boolean
   createdAt: Date
 }
 
@@ -32,6 +33,7 @@ const AlbumSchema = new Schema<IAlbum>(
     coverPhotoId: { type: Schema.Types.ObjectId, ref: 'Photo' },
     photoIds: { type: [Schema.Types.ObjectId], ref: 'Photo', default: [] },
     shares: { type: [AlbumShareSchema], default: [] },
+    shareMetadata: { type: Boolean, default: true },
     createdAt: { type: Date, default: Date.now },
   },
   { timestamps: false }

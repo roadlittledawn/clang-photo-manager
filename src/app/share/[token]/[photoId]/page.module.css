@@ -1,0 +1,133 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--color-bg-base);
+  overflow: hidden;
+}
+
+/* Top bar */
+.topbar {
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-base);
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  transition: color 0.15s;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.back:hover { color: var(--color-text-primary); }
+
+.filename {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.iconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  color: var(--color-text-secondary);
+  transition: background 0.15s, color 0.15s;
+  text-decoration: none;
+}
+.iconBtn:hover {
+  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+}
+.iconBtn.active {
+  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+}
+
+/* Body: image + panel */
+.body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Image area */
+.imageArea {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+}
+
+.image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.45);
+  color: #fff;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  z-index: 10;
+}
+.navBtn:hover { background: rgba(0,0,0,0.7); }
+.prev { left: var(--space-4); }
+.next { right: var(--space-4); }
+.navBtn:disabled { opacity: 0.2; pointer-events: none; }
+
+.placeholder {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+/* Mobile: stack photo above panel, full-width photo */
+@media (max-width: 767px) {
+  .body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .imageArea {
+    width: 100%;
+    flex: none;
+    height: 50vh;
+  }
+}

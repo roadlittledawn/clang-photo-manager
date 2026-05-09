@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import styles from './AlbumShareModal.module.css'
 
 interface Share {
@@ -28,6 +28,12 @@ export default function AlbumShareModal({ albumId, albumName, onClose }: Props) 
       .then((d) => setShares(d.shares ?? []))
       .finally(() => setLoading(false))
   }, [albumId])
+
+  useEffect(() => {
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [])
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
