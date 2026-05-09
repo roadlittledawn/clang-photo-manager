@@ -4,6 +4,7 @@ import { use, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import AlbumShareModal from '@/components/albums/AlbumShareModal'
+import AlbumSettingsModal from '@/components/albums/AlbumSettingsModal'
 import styles from './page.module.css'
 
 interface Photo {
@@ -18,6 +19,7 @@ interface Album {
   _id: string
   name: string
   photoCount: number
+  shareMetadata: boolean
 }
 
 export default function AlbumDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -31,14 +33,9 @@ export default function AlbumDetailPage({ params }: { params: Promise<{ id: stri
   const [nextOffset, setNextOffset] = useState<number | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
 
-  // Rename state
-  const [renaming, setRenaming] = useState(false)
-  const [renameName, setRenameName] = useState('')
-  const renameRef = useRef<HTMLInputElement>(null)
-
-  // Confirm delete
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [shareModalOpen, setShareModalOpen] = useState(false)
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false)
 
   async function load(offset = 0, append = false) {
     if (offset === 0) setLoading(true)
@@ -82,30 +79,14 @@ export default function AlbumDetailPage({ params }: { params: Promise<{ id: stri
     })
   }
 
-  async function handleRename(e: React.FormEvent) {
-    e.preventDefault()
-    if (!renameName.trim()) return
-    const res = await fetch(`/api/albums/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: renameName.trim() }),
-    })
-    if (res.ok) {
-      const data = await res.json()
-      setAlbum((a) => a ? { ...a, name: data.album.name } : a)
-      setRenaming(false)
-    }
-  }
-
   async function handleDelete() {
     const res = await fetch(`/api/albums/${id}`, { method: 'DELETE' })
     if (res.ok) router.push('/albums')
   }
 
-  function startRename() {
-    setRenameName(album?.name ?? '')
-    setRenaming(true)
-    setTimeout(() => renameRef.current?.focus(), 0)
+  function handleSettingsSave(updated: { name: string; shareMetadata: boolean }) {
+    setAlbum((a) => a ? { ...a, ...updated } : a)
+    setSettingsModalOpen(false)
   }
 
   if (loading) {
@@ -125,30 +106,14 @@ export default function AlbumDetailPage({ params }: { params: Promise<{ id: stri
         <Link href="/albums" className={styles.back}>← Albums</Link>
 
         <div className={styles.titleRow}>
-          {renaming ? (
-            <form onSubmit={handleRename} className={styles.renameForm}>
-              <input
-                ref={renameRef}
-                className={styles.renameInput}
-                value={renameName}
-                onChange={(e) => setRenameName(e.target.value)}
-                onBlur={() => setRenaming(false)}
-                onKeyDown={(e) => { if (e.key === 'Escape') setRenaming(false) }}
-                maxLength={100}
-              />
-            </form>
-          ) : (
-            <h1 className={styles.title} onDoubleClick={startRename}>
-              {album.name}
-            </h1>
-          )}
+          <h1 className={styles.title}>{album.name}</h1>
           <span className={styles.count}>
             {album.photoCount} photo{album.photoCount !== 1 ? 's' : ''}
           </span>
         </div>
 
         <div className={styles.actions}>
-          <button className={styles.actionBtn} onClick={startRename}>Rename</button>
+          <button className={styles.actionBtn} onClick={() => setSettingsModalOpen(true)}>Settings</button>
           <button className={styles.actionBtn} onClick={() => setShareModalOpen(true)}>Share</button>
           {confirmDelete ? (
             <>
@@ -207,6 +172,16 @@ export default function AlbumDetailPage({ params }: { params: Promise<{ id: stri
           albumId={id}
           albumName={album.name}
           onClose={() => setShareModalOpen(false)}
+        />
+      )}
+
+      {settingsModalOpen && (
+        <AlbumSettingsModal
+          albumId={id}
+          initialName={album.name}
+          initialShareMetadata={album.shareMetadata}
+          onSave={handleSettingsSave}
+          onClose={() => setSettingsModalOpen(false)}
         />
       )}
     </div>

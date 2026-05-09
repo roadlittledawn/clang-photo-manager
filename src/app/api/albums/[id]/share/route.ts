@@ -14,7 +14,6 @@ export async function POST(req: Request, { params }: RouteContext) {
   const { id } = await params
   const body = await req.json().catch(() => ({}))
 
-  // Default expiry: 30 days; accept optional daysValid from body
   const daysValid = Math.min(Math.max(Number(body.daysValid ?? 30), 1), 365)
   const expiresAt = new Date(Date.now() + daysValid * 24 * 60 * 60 * 1000)
   const token = randomBytes(24).toString('base64url')

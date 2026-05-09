@@ -35,32 +35,11 @@
 .title {
   font-size: var(--font-size-xl);
   font-weight: 600;
-  cursor: default;
-}
-
-.title:hover {
-  text-decoration: underline dotted;
 }
 
 .count {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-}
-
-.renameForm {
-  display: flex;
-}
-
-.renameInput {
-  font-size: var(--font-size-xl);
-  font-weight: 600;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
-  padding: 2px var(--space-2);
-  outline: none;
-  min-width: 260px;
 }
 
 .actions {

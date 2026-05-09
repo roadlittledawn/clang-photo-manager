@@ -56,6 +56,7 @@ export async function GET(req: Request, { params }: RouteContext) {
       slug: album.slug,
       coverPhotoId: album.coverPhotoId ? String(album.coverPhotoId) : null,
       photoCount: photoIds.length,
+      shareMetadata: album.shareMetadata !== false,
     },
     photos: photosWithUrls,
     hasMore,
@@ -70,13 +71,14 @@ export async function PATCH(req: Request, { params }: RouteContext) {
 
   const { id } = await params
   const body = await req.json()
-  const { name, coverPhotoId, addPhotoId, addPhotoIds, removePhotoId } = body
+  const { name, coverPhotoId, addPhotoId, addPhotoIds, removePhotoId, shareMetadata } = body
 
   await connectDB()
   const album = await Album.findById(id)
   if (!album) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   if (name?.trim()) album.name = name.trim()
+  if (typeof shareMetadata === 'boolean') album.shareMetadata = shareMetadata
 
   if (coverPhotoId) album.coverPhotoId = new Types.ObjectId(coverPhotoId)
 
@@ -104,6 +106,7 @@ export async function PATCH(req: Request, { params }: RouteContext) {
       _id: String(album._id),
       name: album.name,
       photoCount: album.photoIds.length,
+      shareMetadata: album.shareMetadata !== false,
     },
   })
 }
