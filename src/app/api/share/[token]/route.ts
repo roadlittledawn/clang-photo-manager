@@ -37,7 +37,7 @@ export async function GET(req: Request, { params }: RouteContext) {
   const hasMore = offset + limit < photoIds.length
 
   const photos = await Photo.find({ _id: { $in: page } })
-    .select('_id thumbnailKeys filename takenAt')
+    .select('_id thumbnailKeys s3Key filename takenAt gpsLat gpsLng')
     .lean()
 
   const photoMap = new Map(photos.map((p) => [String(p._id), p]))
@@ -46,8 +46,21 @@ export async function GET(req: Request, { params }: RouteContext) {
   const photosWithUrls = await Promise.all(
     ordered.map(async (photo) => {
       const keys = photo!.thumbnailKeys as Record<string, string> | undefined
-      const thumbnailUrl = await signKey(keys?.sm)
-      return { _id: String(photo!._id), filename: photo!.filename, takenAt: photo!.takenAt, thumbnailUrl }
+      const [thumbnailUrl, lgUrl, originalUrl] = await Promise.all([
+        signKey(keys?.sm),
+        signKey(keys?.lg),
+        signKey(photo!.s3Key as string | undefined),
+      ])
+      return {
+        _id: String(photo!._id),
+        filename: photo!.filename,
+        takenAt: photo!.takenAt,
+        thumbnailUrl,
+        lgUrl,
+        originalUrl,
+        gpsLat: (photo!.gpsLat as number | undefined) ?? null,
+        gpsLng: (photo!.gpsLng as number | undefined) ?? null,
+      }
     })
   )
 

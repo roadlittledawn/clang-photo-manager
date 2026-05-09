@@ -8,6 +8,10 @@ interface Photo {
   filename: string
   takenAt: string | null
   thumbnailUrl: string | null
+  lgUrl: string | null
+  originalUrl: string | null
+  gpsLat: number | null
+  gpsLng: number | null
 }
 
 interface Album {
@@ -133,39 +137,63 @@ export default function SharePage({ params }: { params: Promise<{ token: string 
           onClick={(e) => { if (e.target === e.currentTarget) setLightboxIdx(null) }}
         >
           <img
-            src={lightboxPhoto.thumbnailUrl ?? ''}
+            src={lightboxPhoto.lgUrl ?? lightboxPhoto.thumbnailUrl ?? ''}
             alt={lightboxPhoto.filename}
             className={styles.lightboxImg}
           />
+
           <button
             className={`${styles.lbNav} ${styles.lbPrev}`}
             onClick={() => setLightboxIdx((i) => Math.max(0, (i ?? 0) - 1))}
             disabled={lightboxIdx === 0}
             aria-label="Previous"
-          >
-            ‹
-          </button>
+          >‹</button>
           <button
             className={`${styles.lbNav} ${styles.lbNext}`}
             onClick={() => setLightboxIdx((i) => Math.min(photos.length - 1, (i ?? 0) + 1))}
             disabled={lightboxIdx === photos.length - 1}
             aria-label="Next"
-          >
-            ›
-          </button>
+          >›</button>
           <button
             className={styles.lbClose}
             onClick={() => setLightboxIdx(null)}
             aria-label="Close"
-          >
-            ✕
-          </button>
-          <div className={styles.lbCaption}>
-            {lightboxPhoto.filename}
-            {lightboxPhoto.takenAt && (
-              <span> · {new Date(lightboxPhoto.takenAt).toLocaleDateString()}</span>
-            )}
-            <span className={styles.lbCounter}> {(lightboxIdx ?? 0) + 1} / {photos.length}</span>
+          >✕</button>
+
+          <div className={styles.lbFooter}>
+            <div className={styles.lbMeta}>
+              <span className={styles.lbFilename}>{lightboxPhoto.filename}</span>
+              <div className={styles.lbSub}>
+                {lightboxPhoto.takenAt && (
+                  <span>{new Date(lightboxPhoto.takenAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                )}
+                {lightboxPhoto.gpsLat !== null && lightboxPhoto.gpsLng !== null && (
+                  <a
+                    className={styles.lbGps}
+                    href={`https://maps.google.com/?q=${lightboxPhoto.gpsLat},${lightboxPhoto.gpsLng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {lightboxPhoto.gpsLat.toFixed(4)}, {lightboxPhoto.gpsLng.toFixed(4)} ↗
+                  </a>
+                )}
+              </div>
+            </div>
+            <div className={styles.lbActions}>
+              {lightboxPhoto.originalUrl && (
+                <a
+                  className={styles.lbOriginalBtn}
+                  href={lightboxPhoto.originalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Open original
+                </a>
+              )}
+              <span className={styles.lbCounter}>{(lightboxIdx ?? 0) + 1} / {photos.length}</span>
+            </div>
           </div>
         </div>
       )}
