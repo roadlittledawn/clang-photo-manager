@@ -92,6 +92,7 @@ export default function LibraryView() {
 
   // Initial load
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchPhotos(null, EMPTY_FILTERS, true)
   }, [])
 

@@ -52,6 +52,7 @@ export default function SharePage({ params }: { params: Promise<{ token: string 
     }
   }
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(0) }, [token])
 
   const sentinelRef = useRef<HTMLDivElement>(null)

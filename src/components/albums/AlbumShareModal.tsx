@@ -74,7 +74,7 @@ export default function AlbumShareModal({ albumId, albumName, onClose }: Props) 
     <div className={styles.overlay} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className={styles.modal}>
         <div className={styles.header}>
-          <h2 className={styles.title}>Share "{albumName}"</h2>
+          <h2 className={styles.title}>Share &ldquo;{albumName}&rdquo;</h2>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close">✕</button>
         </div>
 

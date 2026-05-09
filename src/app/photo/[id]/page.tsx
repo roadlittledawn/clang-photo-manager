@@ -54,6 +54,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
     }
   }
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadPhoto(id) }, [id])
 
   const goTo = useCallback((targetId: string | null) => {
