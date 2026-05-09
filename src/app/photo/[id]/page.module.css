@@ -124,3 +124,17 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-base);
 }
+
+/* Mobile: stack photo above metadata, full-width photo */
+@media (max-width: 767px) {
+  .body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .imageArea {
+    width: 100%;
+    flex: none;
+    height: 50vh;
+  }
+}
