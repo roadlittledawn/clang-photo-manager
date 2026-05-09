@@ -151,22 +151,79 @@
 }
 .lbClose:hover { background: rgba(255, 255, 255, 0.25); }
 
-.lbCaption {
+.lbFooter {
   position: absolute;
-  bottom: var(--space-4);
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  pointer-events: none;
+}
+
+.lbMeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.lbFilename {
   font-size: var(--font-size-sm);
-  color: rgba(255, 255, 255, 0.7);
-  background: rgba(0, 0, 0, 0.5);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-sm);
+  color: rgba(255,255,255,0.9);
+  font-weight: 500;
   white-space: nowrap;
-  max-width: 90vw;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.lbSub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-xs);
+  color: rgba(255,255,255,0.6);
+  flex-wrap: wrap;
+}
+
+.lbGps {
+  color: rgba(255,255,255,0.55);
+  text-decoration: none;
+  pointer-events: all;
+  transition: color 0.15s;
+}
+.lbGps:hover { color: rgba(255,255,255,0.9); }
+
+.lbActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-shrink: 0;
+  pointer-events: all;
+}
+
+.lbOriginalBtn {
+  font-size: var(--font-size-xs);
+  color: rgba(255,255,255,0.8);
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-3);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.lbOriginalBtn:hover {
+  background: rgba(255,255,255,0.22);
+  color: #fff;
+}
+
 .lbCounter {
-  color: rgba(255, 255, 255, 0.45);
+  font-size: var(--font-size-xs);
+  color: rgba(255,255,255,0.4);
+  white-space: nowrap;
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import styles from './DuplicateWarning.module.css'
 
 export interface ExistingPhotoInfo {
@@ -32,16 +32,14 @@ function formatDate(iso: string | null): string {
 }
 
 export default function DuplicateWarning({ incomingFile, existingPhoto, onSkip, onKeepBoth }: Props) {
-  const incomingUrl = useRef<string | null>(null)
-
-  if (!incomingUrl.current) {
-    incomingUrl.current = URL.createObjectURL(incomingFile)
-  }
+  const [incomingUrl, setIncomingUrl] = useState<string | null>(null)
 
   useEffect(() => {
-    const url = incomingUrl.current
-    return () => { if (url) URL.revokeObjectURL(url) }
-  }, [])
+    const url = URL.createObjectURL(incomingFile)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIncomingUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [incomingFile])
 
   // Trap focus — close on Escape
   useEffect(() => {
@@ -86,7 +84,7 @@ export default function DuplicateWarning({ incomingFile, existingPhoto, onSkip, 
           <div className={styles.side}>
             <div className={styles.sideLabel}>Incoming file</div>
             <div className={styles.thumb}>
-              <img src={incomingUrl.current!} alt="Incoming photo" />
+              {incomingUrl && <img src={incomingUrl} alt="Incoming photo" />}
             </div>
             <div className={styles.meta}>
               <div className={styles.metaRow}>

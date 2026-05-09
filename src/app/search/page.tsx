@@ -57,10 +57,12 @@ function SearchContent() {
   // Run search when ?q param changes (e.g. navigating from TopBar)
   useEffect(() => {
     if (qParam) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setQuery(qParam)
       setSubmitted(qParam)
       setPhotos([])
       setInterpretation(null)
+      /* eslint-enable react-hooks/set-state-in-effect */
       search(qParam)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,7 +138,7 @@ function SearchContent() {
         {/* No results */}
         {noResults && (
           <div className={styles.empty}>
-            No photos found for <strong>"{submitted}"</strong>
+            No photos found for <strong>&ldquo;{submitted}&rdquo;</strong>
           </div>
         )}
 
@@ -163,7 +165,7 @@ function SearchContent() {
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}><SearchIcon size={48} /></div>
             <p className={styles.emptyHint}>
-              Search by subject, location, date, or describe what you're looking for in plain English.
+              Search by subject, location, date, or describe what you&apos;re looking for in plain English.
             </p>
             <ul className={styles.examples}>
               <li>golden gate bridge sunset</li>

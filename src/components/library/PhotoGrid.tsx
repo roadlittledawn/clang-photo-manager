@@ -79,12 +79,14 @@ export default function PhotoGrid({ photos, density, hasMore, loading, onLoadMor
 
   const rowHeight = cardSize + GAP
 
+  /* eslint-disable react-hooks/refs */
   const virtualizer = useWindowVirtualizer({
     count: rows.length,
     estimateSize: () => rowHeight,
     overscan: 4,
     scrollMargin: listRef.current?.offsetTop ?? 0,
   })
+  /* eslint-enable react-hooks/refs */
 
   useEffect(() => {
     const items = virtualizer.getVirtualItems()

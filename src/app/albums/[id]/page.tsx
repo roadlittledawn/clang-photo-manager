@@ -57,6 +57,7 @@ export default function AlbumDetailPage({ params }: { params: Promise<{ id: stri
     }
   }
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(0) }, [id])
 
   const sentinelRef = useRef<HTMLDivElement>(null)
