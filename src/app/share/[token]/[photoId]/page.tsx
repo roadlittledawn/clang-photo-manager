@@ -33,7 +33,11 @@ export default function SharePhotoPage({ params }: { params: Promise<{ token: st
 
   const [data, setData] = useState<PhotoData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [panelOpen, setPanelOpen] = useState(true)
+  const [panelOpen, setPanelOpen] = useState(() => {
+    if (typeof window === 'undefined') return true
+    const stored = localStorage.getItem('exifPanelOpen')
+    return stored === null ? true : stored === 'true'
+  })
 
   async function loadPhoto(pId: string) {
     setLoading(true)
@@ -50,6 +54,8 @@ export default function SharePhotoPage({ params }: { params: Promise<{ token: st
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadPhoto(photoId) }, [photoId])
+
+  useEffect(() => { localStorage.setItem('exifPanelOpen', String(panelOpen)) }, [panelOpen])
 
   const goTo = useCallback((targetId: string | null) => {
     if (targetId) router.push(`/share/${token}/${targetId}`)
@@ -103,34 +109,38 @@ export default function SharePhotoPage({ params }: { params: Promise<{ token: st
       </div>
 
       <div className={styles.body}>
-        <div className={styles.imageArea}>
-          {loading && <span className={styles.placeholder}>Loading…</span>}
-          {!loading && !photo && <span className={styles.placeholder}>Photo not found.</span>}
-          {imgSrc && (
-            <img
-              key={imgSrc}
-              className={styles.image}
-              src={imgSrc}
-              alt={photo?.filename ?? ''}
-              draggable={false}
-            />
-          )}
-          <button
-            className={`${styles.navBtn} ${styles.prev}`}
-            onClick={() => goTo(data?.prevId ?? null)}
-            disabled={!data?.prevId}
-            aria-label="Previous photo"
-          >
-            <ChevronLeftIcon size={20} />
-          </button>
-          <button
-            className={`${styles.navBtn} ${styles.next}`}
-            onClick={() => goTo(data?.nextId ?? null)}
-            disabled={!data?.nextId}
-            aria-label="Next photo"
-          >
-            <ChevronRightIcon size={20} />
-          </button>
+        <div className={styles.viewerCol}>
+          <div className={styles.imageArea}>
+            {loading && <span className={styles.placeholder}>Loading…</span>}
+            {!loading && !photo && <span className={styles.placeholder}>Photo not found.</span>}
+            {imgSrc && (
+              <img
+                key={imgSrc}
+                className={styles.image}
+                src={imgSrc}
+                alt={photo?.filename ?? ''}
+                draggable={false}
+              />
+            )}
+          </div>
+          <div className={styles.navBar}>
+            <button
+              className={styles.navBtn}
+              onClick={() => goTo(data?.prevId ?? null)}
+              disabled={!data?.prevId}
+              aria-label="Previous photo"
+            >
+              <ChevronLeftIcon size={20} />
+            </button>
+            <button
+              className={styles.navBtn}
+              onClick={() => goTo(data?.nextId ?? null)}
+              disabled={!data?.nextId}
+              aria-label="Next photo"
+            >
+              <ChevronRightIcon size={20} />
+            </button>
+          </div>
         </div>
 
         {photo && data?.shareMetadata && (

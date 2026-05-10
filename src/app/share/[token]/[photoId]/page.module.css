@@ -67,17 +67,25 @@
   color: var(--color-text-primary);
 }
 
-/* Body: image + panel */
+/* Body: viewer column + EXIF panel */
 .body {
   display: flex;
   flex: 1;
   overflow: hidden;
 }
 
+/* Viewer column: image area stacked above nav bar */
+.viewerCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
 /* Image area */
 .imageArea {
   flex: 1;
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -92,42 +100,69 @@
   display: block;
 }
 
+/* Nav bar below image */
+.navBar {
+  width: 100%;
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-4);
+  background: #1a1a1a;
+  box-sizing: border-box;
+}
+
 .navBtn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: rgba(0,0,0,0.45);
-  color: #fff;
-  font-size: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s;
-  z-index: 10;
+  color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
-.navBtn:hover { background: rgba(0,0,0,0.7); }
-.prev { left: var(--space-4); }
-.next { right: var(--space-4); }
-.navBtn:disabled { opacity: 0.2; pointer-events: none; }
+
+.navBtn:hover {
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.navBtn:active {
+  transform: scale(0.94);
+}
+
+.navBtn:disabled {
+  color: rgba(255, 255, 255, 0.15);
+  cursor: not-allowed;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.navBtn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
 
 .placeholder {
   color: var(--color-text-secondary);
   font-size: var(--font-size-base);
 }
 
-/* Mobile: stack photo above panel, full-width photo */
-@media (max-width: 767px) {
+/* Medium and smaller (iPad and below): stack photo above panel */
+@media (max-width: 1024px) {
   .body {
     flex-direction: column;
     overflow-y: auto;
   }
 
-  .imageArea {
+  .viewerCol {
     width: 100%;
-    flex: none;
+    flex-shrink: 0;
     height: 50vh;
   }
 }
