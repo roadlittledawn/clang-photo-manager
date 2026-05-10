@@ -38,7 +38,11 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
 
   const [data, setData] = useState<PhotoData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [panelOpen, setPanelOpen] = useState(true)
+  const [panelOpen, setPanelOpen] = useState(() => {
+    if (typeof window === 'undefined') return true
+    const stored = localStorage.getItem('exifPanelOpen')
+    return stored === null ? true : stored === 'true'
+  })
   const [albumPickerOpen, setAlbumPickerOpen] = useState(false)
   const [rotation, setRotation] = useState(0)
 
@@ -71,6 +75,8 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadPhoto(id) }, [id])
+
+  useEffect(() => { localStorage.setItem('exifPanelOpen', String(panelOpen)) }, [panelOpen])
 
   const goTo = useCallback((targetId: string | null) => {
     if (targetId) router.push(`/photo/${targetId}`)
@@ -160,36 +166,39 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
 
       {/* Body */}
       <div className={styles.body}>
-        <div className={styles.imageArea}>
-          {loading && <span className={styles.placeholder}>Loading…</span>}
-          {!loading && !photo && <span className={styles.placeholder}>Photo not found.</span>}
-          {imgSrc && (
-            <img
-              key={imgSrc}
-              className={styles.image}
-              style={imgStyle}
-              src={imgSrc}
-              alt={photo?.filename ?? ''}
-              draggable={false}
-            />
-          )}
-
-          <button
-            className={`${styles.navBtn} ${styles.prev}`}
-            onClick={() => goTo(data?.prevId ?? null)}
-            disabled={!data?.prevId}
-            aria-label="Previous photo"
-          >
-            <ChevronLeftIcon size={20} />
-          </button>
-          <button
-            className={`${styles.navBtn} ${styles.next}`}
-            onClick={() => goTo(data?.nextId ?? null)}
-            disabled={!data?.nextId}
-            aria-label="Next photo"
-          >
-            <ChevronRightIcon size={20} />
-          </button>
+        <div className={styles.viewerCol}>
+          <div className={styles.imageArea}>
+            {loading && <span className={styles.placeholder}>Loading…</span>}
+            {!loading && !photo && <span className={styles.placeholder}>Photo not found.</span>}
+            {imgSrc && (
+              <img
+                key={imgSrc}
+                className={styles.image}
+                style={imgStyle}
+                src={imgSrc}
+                alt={photo?.filename ?? ''}
+                draggable={false}
+              />
+            )}
+          </div>
+          <div className={styles.navBar}>
+            <button
+              className={styles.navBtn}
+              onClick={() => goTo(data?.prevId ?? null)}
+              disabled={!data?.prevId}
+              aria-label="Previous photo"
+            >
+              <ChevronLeftIcon size={20} />
+            </button>
+            <button
+              className={styles.navBtn}
+              onClick={() => goTo(data?.nextId ?? null)}
+              disabled={!data?.nextId}
+              aria-label="Next photo"
+            >
+              <ChevronRightIcon size={20} />
+            </button>
+          </div>
         </div>
 
         {photo && (
