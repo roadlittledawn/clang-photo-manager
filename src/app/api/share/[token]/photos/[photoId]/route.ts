@@ -38,8 +38,8 @@ export async function GET(_req: Request, { params }: RouteContext) {
   const nextId = idx < photoIds.length - 1 ? String(photoIds[idx + 1]) : null
 
   const selectFields = shareMetadata
-    ? '_id thumbnailKeys s3Key filename takenAt sizeBytes gpsLat gpsLng exif'
-    : '_id thumbnailKeys s3Key filename takenAt sizeBytes'
+    ? '_id thumbnailKeys s3Key filename takenAt sizeBytes gpsLat gpsLng exif rotation'
+    : '_id thumbnailKeys s3Key filename takenAt sizeBytes rotation'
 
   const photo = await Photo.findById(photoId).select(selectFields).lean()
   if (!photo) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -63,6 +63,7 @@ export async function GET(_req: Request, { params }: RouteContext) {
       lgUrl,
       mdUrl,
       originalUrl,
+      rotation: (photo.rotation as number | undefined) ?? 0,
     },
     prevId,
     nextId,

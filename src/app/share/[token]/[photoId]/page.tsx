@@ -1,6 +1,6 @@
 'use client'
 
-import { use, useCallback, useEffect, useState } from 'react'
+import React, { use, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ExifPanel from '@/components/viewer/ExifPanel'
@@ -18,6 +18,7 @@ interface PhotoDetail {
   lgUrl: string | null
   mdUrl: string | null
   originalUrl: string | null
+  rotation?: number
 }
 
 interface PhotoData {
@@ -33,6 +34,8 @@ export default function SharePhotoPage({ params }: { params: Promise<{ token: st
 
   const [data, setData] = useState<PhotoData | null>(null)
   const [loading, setLoading] = useState(true)
+  const imageAreaRef = useRef<HTMLDivElement>(null)
+  const [containerSize, setContainerSize] = useState<{ w: number; h: number } | null>(null)
   const [panelOpen, setPanelOpen] = useState(() => {
     if (typeof window === 'undefined') return true
     const stored = localStorage.getItem('exifPanelOpen')
@@ -51,6 +54,16 @@ export default function SharePhotoPage({ params }: { params: Promise<{ token: st
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    const el = imageAreaRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => {
+      setContainerSize({ w: entry.contentRect.width, h: entry.contentRect.height })
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadPhoto(photoId) }, [photoId])
@@ -75,6 +88,14 @@ export default function SharePhotoPage({ params }: { params: Promise<{ token: st
 
   const photo = data?.photo
   const imgSrc = photo?.lgUrl ?? photo?.mdUrl ?? null
+  const rotation = photo?.rotation ?? 0
+  const is90or270 = rotation === 90 || rotation === 270
+  const imgStyle: React.CSSProperties = {
+    transform: rotation !== 0 ? `rotate(${rotation}deg)` : undefined,
+    ...(is90or270 && containerSize
+      ? { maxWidth: `${containerSize.h}px`, maxHeight: `${containerSize.w}px` }
+      : {}),
+  }
 
   return (
     <div className={styles.page}>
@@ -110,13 +131,14 @@ export default function SharePhotoPage({ params }: { params: Promise<{ token: st
 
       <div className={styles.body}>
         <div className={styles.viewerCol}>
-          <div className={styles.imageArea}>
+          <div ref={imageAreaRef} className={styles.imageArea}>
             {loading && <span className={styles.placeholder}>Loading…</span>}
             {!loading && !photo && <span className={styles.placeholder}>Photo not found.</span>}
             {imgSrc && (
               <img
                 key={imgSrc}
                 className={styles.image}
+                style={imgStyle}
                 src={imgSrc}
                 alt={photo?.filename ?? ''}
                 draggable={false}
