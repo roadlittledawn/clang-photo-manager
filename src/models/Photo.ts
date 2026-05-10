@@ -28,6 +28,7 @@ export interface IPhoto extends Document {
   gpsLat?: number
   gpsLng?: number
   aiTagsGeneratedAt?: Date
+  rotation?: number
   tags: IPhotoTag[]
 }
 
@@ -61,6 +62,7 @@ const PhotoSchema = new Schema<IPhoto>(
     gpsLat: Number,
     gpsLng: Number,
     aiTagsGeneratedAt: Date,
+    rotation: { type: Number, enum: [0, 90, 180, 270], default: 0 },
     tags: { type: [PhotoTagSchema], default: [] },
   },
   { timestamps: false }

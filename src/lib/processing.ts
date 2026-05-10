@@ -68,12 +68,13 @@ export async function processPhoto(photoId: string, s3Key: string): Promise<void
       const image = sharp(buffer)
 
       if (name === 'sm') {
-        const meta = await image.metadata()
+        const meta = await sharp(buffer).rotate().metadata()
         imageWidth = meta.width
         imageHeight = meta.height
       }
 
       const webpBuffer = await sharp(buffer)
+        .rotate()
         .resize(px, px, { fit: 'inside', withoutEnlargement: true })
         .webp({ quality: 82 })
         .toBuffer()

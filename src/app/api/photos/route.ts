@@ -62,7 +62,7 @@ export async function GET(req: Request) {
   const photos = await Photo.find(filter)
     .sort({ takenAt: -1, _id: -1 })
     .limit(limit + 1)
-    .select('_id thumbnailKeys filename takenAt tags gpsLat gpsLng sizeBytes')
+    .select('_id thumbnailKeys filename takenAt tags gpsLat gpsLng sizeBytes rotation')
     .lean()
 
   const hasMore = photos.length > limit
