@@ -72,11 +72,11 @@ export async function GET(req: Request) {
   const photosWithUrls = await Promise.all(
     photos.map(async (photo) => {
       const keys = photo.thumbnailKeys as Record<string, string> | undefined
-      const smKey = keys?.sm
-      const thumbnailUrl = smKey
+      const thumbKey = keys?.md ?? keys?.sm
+      const thumbnailUrl = thumbKey
         ? await getSignedUrl(
             s3,
-            new GetObjectCommand({ Bucket: S3_BUCKET, Key: smKey }),
+            new GetObjectCommand({ Bucket: S3_BUCKET, Key: thumbKey }),
             { expiresIn: 3600 }
           )
         : null
