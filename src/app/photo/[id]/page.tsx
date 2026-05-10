@@ -1,6 +1,6 @@
 'use client'
 
-import React, { use, useCallback, useEffect, useState } from 'react'
+import React, { use, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ExifPanel from '@/components/viewer/ExifPanel'
@@ -38,6 +38,8 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
 
   const [data, setData] = useState<PhotoData | null>(null)
   const [loading, setLoading] = useState(true)
+  const imageAreaRef = useRef<HTMLDivElement>(null)
+  const [containerSize, setContainerSize] = useState<{ w: number; h: number } | null>(null)
   const [panelOpen, setPanelOpen] = useState(() => {
     if (typeof window === 'undefined') return true
     const stored = localStorage.getItem('exifPanelOpen')
@@ -73,6 +75,16 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
     })
   }
 
+  useEffect(() => {
+    const el = imageAreaRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => {
+      setContainerSize({ w: entry.contentRect.width, h: entry.contentRect.height })
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadPhoto(id) }, [id])
 
@@ -99,9 +111,15 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
   const imgSrc = photo?.lgUrl ?? photo?.mdUrl ?? null
 
   const is90or270 = rotation === 90 || rotation === 270
+  // For 90/270° rotations, CSS transform doesn't affect layout — the image box stays
+  // at its original orientation, so max-width constrains what visually becomes height
+  // and max-height constrains what visually becomes width. Swap them using actual
+  // container dimensions so the image fills as much of the area as possible.
   const imgStyle: React.CSSProperties = {
-    transform: `rotate(${rotation}deg)`,
-    ...(is90or270 ? { maxWidth: '75vh', maxHeight: '75vw' } : {}),
+    transform: rotation !== 0 ? `rotate(${rotation}deg)` : undefined,
+    ...(is90or270 && containerSize
+      ? { maxWidth: `${containerSize.h}px`, maxHeight: `${containerSize.w}px` }
+      : {}),
   }
 
   return (
@@ -167,7 +185,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
       {/* Body */}
       <div className={styles.body}>
         <div className={styles.viewerCol}>
-          <div className={styles.imageArea}>
+          <div ref={imageAreaRef} className={styles.imageArea}>
             {loading && <span className={styles.placeholder}>Loading…</span>}
             {!loading && !photo && <span className={styles.placeholder}>Photo not found.</span>}
             {imgSrc && (
