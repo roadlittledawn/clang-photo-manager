@@ -69,7 +69,7 @@ export async function PATCH(req: Request, { params }: RouteContext) {
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { id } = await params
-  const { addTag, removeTagSlug } = await req.json()
+  const { addTag, removeTagSlug, rotation } = await req.json()
 
   await connectDB()
   const photo = await Photo.findById(id)
@@ -85,6 +85,10 @@ export async function PATCH(req: Request, { params }: RouteContext) {
 
   if (removeTagSlug && typeof removeTagSlug === 'string') {
     photo.tags = photo.tags.filter((t) => t.slug !== removeTagSlug)
+  }
+
+  if (typeof rotation === 'number' && [0, 90, 180, 270].includes(rotation)) {
+    photo.rotation = rotation
   }
 
   await photo.save()

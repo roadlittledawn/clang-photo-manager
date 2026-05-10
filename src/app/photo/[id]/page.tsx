@@ -1,11 +1,11 @@
 'use client'
 
-import { use, useCallback, useEffect, useState } from 'react'
+import React, { use, useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ExifPanel from '@/components/viewer/ExifPanel'
 import AlbumPicker from '@/components/albums/AlbumPicker'
-import { BackArrowIcon, ExternalLinkIcon, AlbumAddIcon, InfoIcon, ChevronLeftIcon, ChevronRightIcon } from '@/components/ui/icons'
+import { BackArrowIcon, ExternalLinkIcon, AlbumAddIcon, InfoIcon, ChevronLeftIcon, ChevronRightIcon, RotateCWIcon, RotateCCWIcon } from '@/components/ui/icons'
 import styles from './page.module.css'
 
 interface Tag { name: string; slug: string; source: 'ai' | 'manual'; confidence?: number }
@@ -23,6 +23,7 @@ interface PhotoDetail {
   mdUrl: string | null
   originalUrl: string | null
   s3Key: string
+  rotation?: number
 }
 
 interface PhotoData {
@@ -39,6 +40,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
   const [loading, setLoading] = useState(true)
   const [panelOpen, setPanelOpen] = useState(true)
   const [albumPickerOpen, setAlbumPickerOpen] = useState(false)
+  const [rotation, setRotation] = useState(0)
 
   async function loadPhoto(photoId: string) {
     setLoading(true)
@@ -47,11 +49,24 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
       if (!res.ok) throw new Error('Not found')
       const json = await res.json()
       setData(json)
+      setRotation(json.photo?.rotation ?? 0)
     } catch {
       setData(null)
     } finally {
       setLoading(false)
     }
+  }
+
+  async function handleRotate(dir: 'cw' | 'ccw') {
+    if (!photo) return
+    const delta = dir === 'cw' ? 90 : -90
+    const next = ((rotation + delta) + 360) % 360
+    setRotation(next)
+    await fetch(`/api/photos/${photo._id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rotation: next }),
+    })
   }
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -77,6 +92,12 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
   const photo = data?.photo
   const imgSrc = photo?.lgUrl ?? photo?.mdUrl ?? null
 
+  const is90or270 = rotation === 90 || rotation === 270
+  const imgStyle: React.CSSProperties = {
+    transform: `rotate(${rotation}deg)`,
+    ...(is90or270 ? { maxWidth: '75vh', maxHeight: '75vw' } : {}),
+  }
+
   return (
     <div className={styles.page}>
       {/* Top bar */}
@@ -84,6 +105,17 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
         <Link href="/" className={styles.back}><BackArrowIcon size={14} /> Library</Link>
         <span className={styles.filename}>{photo?.filename ?? ''}</span>
         <div className={styles.actions}>
+          {/* Rotate */}
+          {photo && (
+            <>
+              <button className={styles.iconBtn} onClick={() => handleRotate('ccw')} title="Rotate left">
+                <RotateCCWIcon size={15} />
+              </button>
+              <button className={styles.iconBtn} onClick={() => handleRotate('cw')} title="Rotate right">
+                <RotateCWIcon size={15} />
+              </button>
+            </>
+          )}
           {/* Open original in new tab */}
           {photo?.originalUrl && (
             <a
@@ -135,6 +167,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
             <img
               key={imgSrc}
               className={styles.image}
+              style={imgStyle}
               src={imgSrc}
               alt={photo?.filename ?? ''}
               draggable={false}

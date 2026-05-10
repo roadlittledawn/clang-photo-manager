@@ -111,6 +111,24 @@ export function GridIcon({ size = 16, ...rest }: IconProps) {
   )
 }
 
+export function RotateCWIcon({ size = 16, ...rest }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...rest}>
+      <path d="M13 8a5 5 0 1 1-1.5-3.5" />
+      <polyline points="13 2 13 5 10 5" />
+    </svg>
+  )
+}
+
+export function RotateCCWIcon({ size = 16, ...rest }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...rest}>
+      <path d="M3 8a5 5 0 1 0 1.5-3.5" />
+      <polyline points="3 2 3 5 6 5" />
+    </svg>
+  )
+}
+
 export function TimelineIcon({ size = 16, ...rest }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" {...rest}>

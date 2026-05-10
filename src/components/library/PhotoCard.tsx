@@ -1,5 +1,6 @@
 'use client'
 
+import React from 'react'
 import Link from 'next/link'
 import styles from './PhotoCard.module.css'
 
@@ -8,6 +9,7 @@ export interface PhotoSummary {
   filename: string
   takenAt: string | null
   thumbnailUrl: string | null
+  rotation?: number
   tags: Array<{ name: string; source: string }>
 }
 
@@ -57,10 +59,13 @@ export default function PhotoCard({ photo, selectMode, selected, onToggleSelect 
     </>
   )
 
+  const rotationStyle = { '--img-rotation': `${photo.rotation ?? 0}deg` } as React.CSSProperties
+
   if (selectMode) {
     return (
       <div
         className={`${styles.card} ${selected ? styles.cardSelected : ''}`}
+        style={rotationStyle}
         title={photo.filename}
         onClick={() => onToggleSelect?.(photo._id)}
         role="checkbox"
@@ -74,7 +79,7 @@ export default function PhotoCard({ photo, selectMode, selected, onToggleSelect 
   }
 
   return (
-    <Link href={`/photo/${photo._id}`} className={styles.card} title={photo.filename}>
+    <Link href={`/photo/${photo._id}`} className={styles.card} style={rotationStyle} title={photo.filename}>
       {inner}
     </Link>
   )
