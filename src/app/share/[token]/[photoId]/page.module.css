@@ -166,3 +166,17 @@
     height: 50vh;
   }
 }
+
+/* Mobile landscape: revert to side-by-side layout so the image fills the viewport */
+@media (max-width: 1024px) and (orientation: landscape) {
+  .body {
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  .viewerCol {
+    height: auto;
+    min-height: unset;
+    flex: 1;
+  }
+}
