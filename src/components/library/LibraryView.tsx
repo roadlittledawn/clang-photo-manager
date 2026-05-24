@@ -13,6 +13,18 @@ import styles from './LibraryView.module.css'
 
 const PAGE_SIZE = 50
 const EMPTY_FILTERS: Filters = { tags: [], dateFrom: '', dateTo: '', camera: '' }
+const CACHE_KEY = 'library_state'
+const CACHE_TTL = 30 * 60 * 1000 // 30 minutes
+
+interface SavedLibraryState {
+  photos: PhotoSummary[]
+  nextCursor: string | null
+  filters: Filters
+  view: ViewMode
+  density: Density
+  scrollY: number
+  savedAt: number
+}
 
 export default function LibraryView() {
   const router = useRouter()
@@ -31,6 +43,44 @@ export default function LibraryView() {
   const [deleting, setDeleting] = useState(false)
   const fetchingRef = useRef(false)
   const filtersRef = useRef<Filters>(EMPTY_FILTERS)
+  const scrollYRef = useRef(0)
+  // Holds scroll position to restore after photos are rendered; null = no restore pending
+  const pendingScrollY = useRef<number | null>(null)
+
+  // Keep scrollYRef current so the unmount cleanup can write the final position
+  useEffect(() => {
+    const onScroll = () => { scrollYRef.current = window.scrollY }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Eagerly persist state to sessionStorage whenever photos or key UI state changes.
+  // This avoids relying on the unmount cleanup (which is unreliable during SPA navigation).
+  // photos.length === 0 guard prevents writing during loading/filter-change transitions.
+  useEffect(() => {
+    if (photos.length === 0) return
+    try {
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+        photos, nextCursor, filters, view, density,
+        scrollY: scrollYRef.current,
+        savedAt: Date.now(),
+      } satisfies SavedLibraryState))
+    } catch { /* quota errors ignored */ }
+  }, [photos, nextCursor, filters, view, density])
+
+  // On unmount, update only scrollY in the already-saved entry so the final
+  // scroll position (captured just before navigation) is as accurate as possible.
+  useEffect(() => {
+    return () => {
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY)
+        if (!raw) return
+        const state = JSON.parse(raw)
+        state.scrollY = scrollYRef.current
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(state))
+      } catch { /* ignore */ }
+    }
+  }, [])
 
   function toggleSelect(id: string) {
     setSelectedIds((prev) => {
@@ -105,11 +155,45 @@ export default function LibraryView() {
     }
   }
 
-  // Initial load
+  // On mount: restore from sessionStorage cache if fresh, otherwise fetch fresh
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    const raw = sessionStorage.getItem(CACHE_KEY)
+    if (raw) {
+      try {
+        const saved: SavedLibraryState = JSON.parse(raw)
+        if (Date.now() - saved.savedAt < CACHE_TTL && saved.photos.length > 0) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setPhotos(saved.photos)
+          setNextCursor(saved.nextCursor)
+          setFilters(saved.filters ?? EMPTY_FILTERS)
+          filtersRef.current = saved.filters ?? EMPTY_FILTERS
+          setView(saved.view ?? 'grid')
+          setDensity(saved.density ?? 'default')
+          pendingScrollY.current = saved.scrollY ?? 0
+          return
+        }
+      } catch { /* fall through */ }
+    }
     fetchPhotos(null, EMPTY_FILTERS, true)
   }, [])
+
+  // After cached photos render, scroll back to where the user was.
+  // Double-rAF runs after the virtualizer has laid out. A 300ms timeout fires
+  // as a failsafe in case Next.js's scroll-to-top runs asynchronously after our rAFs.
+  useEffect(() => {
+    if (pendingScrollY.current === null || photos.length === 0) return
+    const target = pendingScrollY.current
+    pendingScrollY.current = null
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: target, behavior: 'instant' })
+      })
+    })
+    const timer = setTimeout(() => {
+      window.scrollTo({ top: target, behavior: 'instant' })
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [photos])
 
   // Re-fetch from top when filters change
   function handleFilterChange(newFilters: Filters) {
