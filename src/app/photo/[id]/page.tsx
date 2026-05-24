@@ -49,6 +49,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
   const [rotation, setRotation] = useState(0)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleteError, setDeleteError] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   async function loadPhoto(photoId: string) {
     setLoading(true)
@@ -80,7 +81,9 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
   async function handleDelete() {
     if (!photo) return
     setDeleteError(false)
+    setDeleting(true)
     const res = await fetch(`/api/photos/${photo._id}`, { method: 'DELETE' })
+    setDeleting(false)
     if (!res.ok) {
       setDeleteError(true)
       return
@@ -88,6 +91,11 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
     if (data?.nextId) router.push(`/photo/${data.nextId}`)
     else if (data?.prevId) router.push(`/photo/${data.prevId}`)
     else router.push('/')
+  }
+
+  function handleCancelDelete() {
+    setConfirmDelete(false)
+    setDeleteError(false)
   }
 
   useEffect(() => {
@@ -202,9 +210,11 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
                   {deleteError ? 'Delete failed.' : 'Delete photo?'}
                 </span>
                 {!deleteError && (
-                  <button className={styles.confirmDangerBtn} onClick={handleDelete}>Yes, delete</button>
+                  <button className={styles.confirmDangerBtn} onClick={handleDelete} disabled={deleting}>
+                    {deleting ? 'Deleting…' : 'Yes, delete'}
+                  </button>
                 )}
-                <button className={styles.confirmCancelBtn} onClick={() => { setConfirmDelete(false); setDeleteError(false) }}>Cancel</button>
+                <button className={styles.confirmCancelBtn} onClick={handleCancelDelete} disabled={deleting}>Cancel</button>
               </div>
             ) : (
               <button
