@@ -43,6 +43,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
   const [panelOpen, setPanelOpen] = useState(true)
   useLayoutEffect(() => {
     const stored = localStorage.getItem('exifPanelOpen')
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (stored !== null) setPanelOpen(stored === 'true')
   }, [])
   const [albumPickerOpen, setAlbumPickerOpen] = useState(false)
