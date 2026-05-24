@@ -1,11 +1,11 @@
 'use client'
 
-import React, { use, useCallback, useEffect, useRef, useState } from 'react'
+import React, { use, useCallback, useEffect, useRef, useState, useLayoutEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ExifPanel from '@/components/viewer/ExifPanel'
 import AlbumPicker from '@/components/albums/AlbumPicker'
-import { BackArrowIcon, ExternalLinkIcon, AlbumAddIcon, InfoIcon, ChevronLeftIcon, ChevronRightIcon, RotateCWIcon, RotateCCWIcon } from '@/components/ui/icons'
+import { BackArrowIcon, ExternalLinkIcon, AlbumAddIcon, InfoIcon, ChevronLeftIcon, ChevronRightIcon, RotateCWIcon, RotateCCWIcon, TrashIcon } from '@/components/ui/icons'
 import styles from './page.module.css'
 
 interface Tag { name: string; slug: string; source: 'ai' | 'manual'; confidence?: number }
@@ -40,13 +40,18 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
   const [loading, setLoading] = useState(true)
   const imageAreaRef = useRef<HTMLDivElement>(null)
   const [containerSize, setContainerSize] = useState<{ w: number; h: number } | null>(null)
-  const [panelOpen, setPanelOpen] = useState(() => {
-    if (typeof window === 'undefined') return true
+  const [panelOpen, setPanelOpen] = useState(true)
+  useLayoutEffect(() => {
     const stored = localStorage.getItem('exifPanelOpen')
-    return stored === null ? true : stored === 'true'
-  })
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (stored !== null) setPanelOpen(stored === 'true')
+  }, [])
   const [albumPickerOpen, setAlbumPickerOpen] = useState(false)
   const [rotation, setRotation] = useState(0)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleteError, setDeleteError] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const deleteAbortRef = useRef<AbortController | null>(null)
 
   async function loadPhoto(photoId: string) {
     setLoading(true)
@@ -73,6 +78,30 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ rotation: next }),
     })
+  }
+
+  async function handleDelete() {
+    if (!photo) return
+    setDeleteError(false)
+    setDeleting(true)
+    deleteAbortRef.current = new AbortController()
+    try {
+      const res = await fetch(`/api/photos/${photo._id}`, { method: 'DELETE', signal: deleteAbortRef.current.signal })
+      setDeleting(false)
+      if (!res.ok) { setDeleteError(true); return }
+      if (data?.nextId) router.push(`/photo/${data.nextId}`)
+      else if (data?.prevId) router.push(`/photo/${data.prevId}`)
+      else router.push('/')
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') { setDeleting(false); setDeleteError(true) }
+    }
+  }
+
+  function handleCancelDelete() {
+    deleteAbortRef.current?.abort()
+    setDeleting(false)
+    setConfirmDelete(false)
+    setDeleteError(false)
   }
 
   useEffect(() => {
@@ -179,6 +208,30 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
           >
             <InfoIcon size={15} />
           </button>
+          {/* Delete photo */}
+          {photo && (
+            confirmDelete ? (
+              <div className={styles.confirmGroup}>
+                <span className={styles.confirmMsg}>
+                  {deleteError ? 'Delete failed.' : 'Delete photo?'}
+                </span>
+                {!deleteError && (
+                  <button className={styles.confirmDangerBtn} onClick={handleDelete} disabled={deleting}>
+                    {deleting ? 'Deleting…' : 'Yes, delete'}
+                  </button>
+                )}
+                <button className={styles.confirmCancelBtn} onClick={handleCancelDelete}>Cancel</button>
+              </div>
+            ) : (
+              <button
+                className={`${styles.iconBtn} ${styles.danger}`}
+                onClick={() => setConfirmDelete(true)}
+                title="Delete photo"
+              >
+                <TrashIcon size={15} />
+              </button>
+            )
+          )}
         </div>
       </div>
 
