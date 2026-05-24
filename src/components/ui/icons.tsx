@@ -138,3 +138,15 @@ export function TimelineIcon({ size = 16, ...rest }: IconProps) {
     </svg>
   )
 }
+
+export function TrashIcon({ size = 16, ...rest }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...rest}>
+      <line x1="3" y1="4" x2="13" y2="4" />
+      <path d="M5.5 4V3a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v1" />
+      <path d="M4 4l.75 8.5h6.5L12 4" />
+      <line x1="6.5" y1="7" x2="6.5" y2="10.5" />
+      <line x1="9.5" y1="7" x2="9.5" y2="10.5" />
+    </svg>
+  )
+}

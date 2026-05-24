@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ExifPanel from '@/components/viewer/ExifPanel'
 import AlbumPicker from '@/components/albums/AlbumPicker'
-import { BackArrowIcon, ExternalLinkIcon, AlbumAddIcon, InfoIcon, ChevronLeftIcon, ChevronRightIcon, RotateCWIcon, RotateCCWIcon } from '@/components/ui/icons'
+import { BackArrowIcon, ExternalLinkIcon, AlbumAddIcon, InfoIcon, ChevronLeftIcon, ChevronRightIcon, RotateCWIcon, RotateCCWIcon, TrashIcon } from '@/components/ui/icons'
 import styles from './page.module.css'
 
 interface Tag { name: string; slug: string; source: 'ai' | 'manual'; confidence?: number }
@@ -47,6 +47,8 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
   })
   const [albumPickerOpen, setAlbumPickerOpen] = useState(false)
   const [rotation, setRotation] = useState(0)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleteError, setDeleteError] = useState(false)
 
   async function loadPhoto(photoId: string) {
     setLoading(true)
@@ -73,6 +75,19 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ rotation: next }),
     })
+  }
+
+  async function handleDelete() {
+    if (!photo) return
+    setDeleteError(false)
+    const res = await fetch(`/api/photos/${photo._id}`, { method: 'DELETE' })
+    if (!res.ok) {
+      setDeleteError(true)
+      return
+    }
+    if (data?.nextId) router.push(`/photo/${data.nextId}`)
+    else if (data?.prevId) router.push(`/photo/${data.prevId}`)
+    else router.push('/')
   }
 
   useEffect(() => {
@@ -179,6 +194,28 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
           >
             <InfoIcon size={15} />
           </button>
+          {/* Delete photo */}
+          {photo && (
+            confirmDelete ? (
+              <div className={styles.confirmGroup}>
+                <span className={styles.confirmMsg}>
+                  {deleteError ? 'Delete failed.' : 'Delete photo?'}
+                </span>
+                {!deleteError && (
+                  <button className={styles.confirmDangerBtn} onClick={handleDelete}>Yes, delete</button>
+                )}
+                <button className={styles.confirmCancelBtn} onClick={() => { setConfirmDelete(false); setDeleteError(false) }}>Cancel</button>
+              </div>
+            ) : (
+              <button
+                className={`${styles.iconBtn} ${styles.danger}`}
+                onClick={() => setConfirmDelete(true)}
+                title="Delete photo"
+              >
+                <TrashIcon size={15} />
+              </button>
+            )
+          )}
         </div>
       </div>
 

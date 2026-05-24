@@ -68,8 +68,55 @@
   color: var(--color-text-primary);
 }
 
+.iconBtn.danger:hover {
+  background: var(--color-destructive-bg);
+  color: var(--color-destructive);
+}
+
 .pickerWrap {
   position: relative;
+}
+
+/* Delete confirmation inline group */
+.confirmGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.confirmMsg {
+  font-size: var(--font-size-sm);
+  color: var(--color-destructive);
+  white-space: nowrap;
+}
+
+.confirmDangerBtn {
+  font-size: var(--font-size-sm);
+  color: var(--color-destructive);
+  border: 1px solid var(--color-destructive);
+  border-radius: var(--radius-sm);
+  padding: 2px var(--space-2);
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.confirmDangerBtn:hover {
+  background: var(--color-destructive-bg);
+}
+
+.confirmCancelBtn {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 2px var(--space-2);
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.confirmCancelBtn:hover {
+  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
 }
 
 /* Body: viewer column + EXIF panel */
