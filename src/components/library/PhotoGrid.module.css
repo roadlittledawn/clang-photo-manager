@@ -1,5 +1,6 @@
 .root {
   position: relative;
+  margin-top: var(--space-3);
 }
 
 .row {

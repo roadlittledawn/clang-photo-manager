@@ -14,7 +14,7 @@ const COLUMNS: Record<Density, [number, number, number, number, number]> = {
   default: [5, 4, 3, 2, 2],
   large:   [3, 3, 2, 2, 1],
 }
-const GAP = 8
+const GAP = 12
 const SKELETON_COUNT = 20
 
 function getColumns(density: Density, width: number): number {
@@ -119,7 +119,8 @@ export default function PhotoGrid({ photos, density, hasMore, loading, onLoadMor
               style={{
                 top: virtualRow.start - (virtualizer.options.scrollMargin ?? 0),
                 gridTemplateColumns: `repeat(${columns}, 1fr)`,
-                height: cardSize,
+                height: rowHeight,
+                paddingBottom: GAP,
               }}
             >
               {row.map((photo) =>
