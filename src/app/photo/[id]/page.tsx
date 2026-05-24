@@ -1,6 +1,6 @@
 'use client'
 
-import React, { use, useCallback, useEffect, useRef, useState } from 'react'
+import React, { use, useCallback, useEffect, useRef, useState, useLayoutEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ExifPanel from '@/components/viewer/ExifPanel'
@@ -40,16 +40,17 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
   const [loading, setLoading] = useState(true)
   const imageAreaRef = useRef<HTMLDivElement>(null)
   const [containerSize, setContainerSize] = useState<{ w: number; h: number } | null>(null)
-  const [panelOpen, setPanelOpen] = useState(() => {
-    if (typeof window === 'undefined') return true
+  const [panelOpen, setPanelOpen] = useState(true)
+  useLayoutEffect(() => {
     const stored = localStorage.getItem('exifPanelOpen')
-    return stored === null ? true : stored === 'true'
-  })
+    if (stored !== null) setPanelOpen(stored === 'true')
+  }, [])
   const [albumPickerOpen, setAlbumPickerOpen] = useState(false)
   const [rotation, setRotation] = useState(0)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleteError, setDeleteError] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const deleteAbortRef = useRef<AbortController | null>(null)
 
   async function loadPhoto(photoId: string) {
     setLoading(true)
@@ -82,18 +83,22 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
     if (!photo) return
     setDeleteError(false)
     setDeleting(true)
-    const res = await fetch(`/api/photos/${photo._id}`, { method: 'DELETE' })
-    setDeleting(false)
-    if (!res.ok) {
-      setDeleteError(true)
-      return
+    deleteAbortRef.current = new AbortController()
+    try {
+      const res = await fetch(`/api/photos/${photo._id}`, { method: 'DELETE', signal: deleteAbortRef.current.signal })
+      setDeleting(false)
+      if (!res.ok) { setDeleteError(true); return }
+      if (data?.nextId) router.push(`/photo/${data.nextId}`)
+      else if (data?.prevId) router.push(`/photo/${data.prevId}`)
+      else router.push('/')
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') { setDeleting(false); setDeleteError(true) }
     }
-    if (data?.nextId) router.push(`/photo/${data.nextId}`)
-    else if (data?.prevId) router.push(`/photo/${data.prevId}`)
-    else router.push('/')
   }
 
   function handleCancelDelete() {
+    deleteAbortRef.current?.abort()
+    setDeleting(false)
     setConfirmDelete(false)
     setDeleteError(false)
   }
@@ -214,7 +219,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
                     {deleting ? 'Deleting…' : 'Yes, delete'}
                   </button>
                 )}
-                <button className={styles.confirmCancelBtn} onClick={handleCancelDelete} disabled={deleting}>Cancel</button>
+                <button className={styles.confirmCancelBtn} onClick={handleCancelDelete}>Cancel</button>
               </div>
             ) : (
               <button

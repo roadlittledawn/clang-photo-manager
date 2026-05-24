@@ -17,14 +17,39 @@ interface Props {
   selectedCount?: number
   onSelectModeToggle?: () => void
   onAddToAlbum?: () => void
+  onBulkDelete?: () => void
+  bulkDeleteConfirm?: boolean
+  onConfirmBulkDelete?: () => void
+  onCancelBulkDelete?: () => void
+  deleting?: boolean
 }
 
 export default function Toolbar({
   view, density, photoCount, onViewChange, onDensityChange,
   onFilterToggle, activeFilterCount = 0,
   selectMode, selectedCount = 0, onSelectModeToggle, onAddToAlbum,
+  onBulkDelete, bulkDeleteConfirm, onConfirmBulkDelete, onCancelBulkDelete, deleting,
 }: Props) {
   if (selectMode) {
+    if (bulkDeleteConfirm) {
+      return (
+        <div className={styles.toolbar}>
+          <span className={styles.selectCount}>
+            Delete {selectedCount} photo{selectedCount !== 1 ? 's' : ''}?
+          </span>
+          <button
+            className={styles.confirmDangerBtn}
+            onClick={onConfirmBulkDelete}
+            disabled={deleting}
+          >
+            {deleting ? 'Deleting…' : 'Yes, delete'}
+          </button>
+          <button className={styles.cancelBtn} onClick={onCancelBulkDelete} disabled={deleting}>
+            Cancel
+          </button>
+        </div>
+      )
+    }
     return (
       <div className={styles.toolbar}>
         <span className={styles.selectCount}>
@@ -36,6 +61,13 @@ export default function Toolbar({
           disabled={selectedCount === 0}
         >
           Add to Album
+        </button>
+        <button
+          className={styles.deleteBtn}
+          onClick={onBulkDelete}
+          disabled={selectedCount === 0}
+        >
+          Delete
         </button>
         <button className={styles.cancelBtn} onClick={onSelectModeToggle}>
           Cancel

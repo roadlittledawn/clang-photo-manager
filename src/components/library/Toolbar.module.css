@@ -92,6 +92,33 @@
 .addToAlbumBtn:hover { background: var(--color-accent-hover); }
 .addToAlbumBtn:disabled { opacity: 0.4; cursor: not-allowed; }
 
+.deleteBtn {
+  background: transparent;
+  border: 1px solid var(--color-destructive);
+  border-radius: var(--radius-sm);
+  color: var(--color-destructive);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.deleteBtn:hover { background: var(--color-destructive-bg); }
+.deleteBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.confirmDangerBtn {
+  background: var(--color-destructive);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.confirmDangerBtn:hover { background: var(--color-destructive); opacity: 0.85; }
+.confirmDangerBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+
 .cancelBtn {
   background: transparent;
   border: 1px solid var(--color-border);

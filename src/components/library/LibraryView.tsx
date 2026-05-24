@@ -27,6 +27,8 @@ export default function LibraryView() {
   const [selectMode, setSelectMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [bulkAlbumOpen, setBulkAlbumOpen] = useState(false)
+  const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const fetchingRef = useRef(false)
   const filtersRef = useRef<Filters>(EMPTY_FILTERS)
 
@@ -41,6 +43,19 @@ export default function LibraryView() {
   function exitSelectMode() {
     setSelectMode(false)
     setSelectedIds(new Set())
+    setBulkDeleteConfirm(false)
+  }
+
+  async function handleBulkDelete() {
+    setDeleting(true)
+    const ids = Array.from(selectedIds)
+    const results = await Promise.all(
+      ids.map((id) => fetch(`/api/photos/${id}`, { method: 'DELETE' }).then((r) => ({ id, ok: r.ok })))
+    )
+    const deletedIds = new Set(results.filter((r) => r.ok).map((r) => r.id))
+    setPhotos((prev) => prev.filter((p) => !deletedIds.has(p._id)))
+    setDeleting(false)
+    exitSelectMode()
   }
 
   const activeFilterCount =
@@ -146,6 +161,11 @@ export default function LibraryView() {
           selectedCount={selectedIds.size}
           onSelectModeToggle={selectMode ? exitSelectMode : () => setSelectMode(true)}
           onAddToAlbum={() => setBulkAlbumOpen(true)}
+          onBulkDelete={() => setBulkDeleteConfirm(true)}
+          bulkDeleteConfirm={bulkDeleteConfirm}
+          onConfirmBulkDelete={handleBulkDelete}
+          onCancelBulkDelete={() => setBulkDeleteConfirm(false)}
+          deleting={deleting}
         />
 
         <FilterChips filters={filters} onChange={handleFilterChange} />
