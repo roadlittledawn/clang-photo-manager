@@ -105,11 +105,9 @@ export default function LibraryView() {
     }
   }
 
-  // Initial load
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchPhotos(null, EMPTY_FILTERS, true)
-  }, [])
+  // On mount: fetch initial photos
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { fetchPhotos(null, EMPTY_FILTERS, true) }, [])
 
   // Re-fetch from top when filters change
   function handleFilterChange(newFilters: Filters) {
