@@ -78,8 +78,8 @@
   color: var(--color-text-secondary);
 }
 
-/* Mobile: full-width panel stacked below the image */
-@media (max-width: 767px) {
+/* Mobile portrait: full-width panel stacked below the image */
+@media (max-width: 767px) and (orientation: portrait) {
   .panel {
     width: 100%;
     flex-shrink: 0;
@@ -97,5 +97,20 @@
 
   .inner {
     min-width: unset;
+  }
+}
+
+/* Mobile landscape: restore side-by-side panel to match page row layout */
+@media (max-width: 767px) and (orientation: landscape) {
+  .panel {
+    width: 320px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--color-border);
+    border-top: none;
+    transition: width 0.2s ease, opacity 0.2s ease;
+  }
+
+  .inner {
+    min-width: 320px;
   }
 }
