@@ -19,7 +19,7 @@ export interface IAlbum extends Document {
 
 const AlbumShareSchema = new Schema<IAlbumShare>(
   {
-    token: { type: String, required: true, unique: true },
+    token: { type: String, required: true },
     expiresAt: { type: Date, required: true },
     createdAt: { type: Date, default: Date.now },
   },
@@ -39,7 +39,9 @@ const AlbumSchema = new Schema<IAlbum>(
   { timestamps: false }
 )
 
-AlbumSchema.index({ 'shares.token': 1 })
+// sparse: true excludes albums with no shares (empty array → no token to index),
+// so multiple shareless albums don't collide on null.
+AlbumSchema.index({ 'shares.token': 1 }, { unique: true, sparse: true })
 
 export const Album: Model<IAlbum> =
   mongoose.models.Album ?? mongoose.model<IAlbum>('Album', AlbumSchema)
