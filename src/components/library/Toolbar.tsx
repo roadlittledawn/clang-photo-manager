@@ -78,7 +78,7 @@ export default function Toolbar({
 
   return (
     <div className={styles.toolbar}>
-      {/* View toggle */}
+      {/* View toggle — button group on desktop, select on mobile */}
       <div className={styles.group} role="group" aria-label="View mode">
         {(['grid', 'timeline'] as ViewMode[]).map((v) => (
           <button
@@ -91,8 +91,17 @@ export default function Toolbar({
           </button>
         ))}
       </div>
+      <select
+        className={styles.mobileSelect}
+        value={view}
+        onChange={(e) => onViewChange(e.target.value as ViewMode)}
+        aria-label="View mode"
+      >
+        <option value="grid">⊞ Grid</option>
+        <option value="timeline">≡ Timeline</option>
+      </select>
 
-      {/* Density toggle */}
+      {/* Density toggle — button group on desktop, select on mobile */}
       <div className={styles.group} role="group" aria-label="Grid density">
         {(['compact', 'default', 'large'] as Density[]).map((d) => (
           <button
@@ -105,6 +114,16 @@ export default function Toolbar({
           </button>
         ))}
       </div>
+      <select
+        className={styles.mobileSelect}
+        value={density}
+        onChange={(e) => onDensityChange(e.target.value as Density)}
+        aria-label="Grid density"
+      >
+        <option value="compact">Compact</option>
+        <option value="default">Default</option>
+        <option value="large">Large</option>
+      </select>
 
       <span className={styles.count}>
         {photoCount > 0 ? `${photoCount.toLocaleString()} photo${photoCount !== 1 ? 's' : ''}` : ''}

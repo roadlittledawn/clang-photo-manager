@@ -135,7 +135,43 @@
 }
 .cancelBtn:hover { background: var(--color-bg-elevated); color: var(--color-text-primary); }
 
+/* Mobile-only selects — hidden on desktop */
+.mobileSelect {
+  display: none;
+}
+
 @media (max-width: 767px) {
-  .filterBtn { display: block; }
-  .count { display: none; }
+  /* Normal toolbar: swap button groups for compact selects */
+  .group    { display: none; }
+  .count    { display: none; }
+  .filterBtn {
+    display: block;
+    margin-left: auto; /* push filter+select to the right */
+  }
+
+  .mobileSelect {
+    display: block;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    padding: var(--space-1) var(--space-2);
+    outline: none;
+    cursor: pointer;
+    color-scheme: dark;
+  }
+  .mobileSelect:focus { border-color: var(--color-accent); }
+
+  /* Select mode: count takes full row so action buttons wrap below */
+  .toolbar {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+  .selectCount {
+    width: 100%;
+  }
+  .addToAlbumBtn {
+    margin-left: 0;
+  }
 }
