@@ -22,7 +22,10 @@ export default function BulkAddToAlbumModal({ photoIds, onClose, onDone }: Props
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [creatingAlbum, setCreatingAlbum] = useState(false)
+  const [newAlbumName, setNewAlbumName] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
+  const newAlbumRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     searchRef.current?.focus()
@@ -37,6 +40,19 @@ export default function BulkAddToAlbumModal({ photoIds, onClose, onDone }: Props
       .then((d) => setAlbums(d.albums ?? []))
       .finally(() => setLoadingAlbums(false))
   }, [])
+
+  function openCreateMode() {
+    setNewAlbumName(query)
+    setCreatingAlbum(true)
+    setError(null)
+    setTimeout(() => newAlbumRef.current?.focus(), 0)
+  }
+
+  function closeCreateMode() {
+    setCreatingAlbum(false)
+    setError(null)
+    setTimeout(() => searchRef.current?.focus(), 0)
+  }
 
   const filtered = albums.filter((a) =>
     a.name.toLowerCase().includes(query.toLowerCase())
@@ -58,6 +74,78 @@ export default function BulkAddToAlbumModal({ photoIds, onClose, onDone }: Props
       setError(err instanceof Error ? err.message : 'Something went wrong')
       setSaving(false)
     }
+  }
+
+  async function handleCreateAndAdd() {
+    const name = newAlbumName.trim()
+    if (!name) return
+    setSaving(true)
+    setError(null)
+    try {
+      const createRes = await fetch('/api/albums', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      })
+      const createData = await createRes.json()
+      if (!createRes.ok) throw new Error(createData?.error ?? `Failed to create album (${createRes.status})`)
+      const { album } = createData
+
+      const addRes = await fetch(`/api/albums/${album._id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ addPhotoIds: photoIds }),
+      })
+      if (!addRes.ok) {
+        const addData = await addRes.json().catch(() => ({}))
+        throw new Error(addData?.error ?? `Album created but failed to add photos (${addRes.status})`)
+      }
+      onDone()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong')
+      setSaving(false)
+    }
+  }
+
+  if (creatingAlbum) {
+    return (
+      <div className={styles.overlay} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+        <div className={styles.modal}>
+          <h2 className={styles.title}>
+            Add {photoIds.length} photo{photoIds.length !== 1 ? 's' : ''} to new album
+          </h2>
+
+          <div className={styles.createForm}>
+            <label className={styles.createLabel}>Album name</label>
+            <input
+              ref={newAlbumRef}
+              className={styles.search}
+              placeholder="e.g. Summer 2025"
+              value={newAlbumName}
+              onChange={(e) => setNewAlbumName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && newAlbumName.trim()) handleCreateAndAdd() }}
+            />
+          </div>
+
+          {error && <p className={styles.error}>{error}</p>}
+
+          <div className={styles.actions}>
+            <button type="button" className={styles.backBtn} onClick={closeCreateMode} disabled={saving}>
+              ← Back
+            </button>
+            <button type="button" className={styles.cancel} onClick={onClose} disabled={saving}>Cancel</button>
+            <button
+              type="button"
+              className={styles.confirm}
+              disabled={!newAlbumName.trim() || saving}
+              onClick={handleCreateAndAdd}
+            >
+              {saving ? 'Creating…' : 'Create & Add'}
+            </button>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -93,6 +181,10 @@ export default function BulkAddToAlbumModal({ photoIds, onClose, onDone }: Props
             ))
           )}
         </div>
+
+        <button type="button" className={styles.newAlbumBtn} onClick={openCreateMode}>
+          + New Album
+        </button>
 
         {error && <p className={styles.error}>{error}</p>}
 
