@@ -15,7 +15,7 @@ interface Props {
   onLoadMore: () => void
   selectMode?: boolean
   selectedIds?: Set<string>
-  onToggleSelect?: (id: string) => void
+  onToggleSelect?: (id: string, shiftKey: boolean) => void
 }
 
 interface TimelineSection {

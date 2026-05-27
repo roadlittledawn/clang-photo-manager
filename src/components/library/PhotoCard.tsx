@@ -17,7 +17,7 @@ interface Props {
   photo: PhotoSummary
   selectMode?: boolean
   selected?: boolean
-  onToggleSelect?: (id: string) => void
+  onToggleSelect?: (id: string, shiftKey: boolean) => void
 }
 
 function formatDate(iso: string | null): string {
@@ -67,11 +67,11 @@ export default function PhotoCard({ photo, selectMode, selected, onToggleSelect 
         className={`${styles.card} ${selected ? styles.cardSelected : ''}`}
         style={rotationStyle}
         title={photo.filename}
-        onClick={() => onToggleSelect?.(photo._id)}
+        onClick={(e) => onToggleSelect?.(photo._id, e.shiftKey)}
         role="checkbox"
         aria-checked={selected}
         tabIndex={0}
-        onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') onToggleSelect?.(photo._id) }}
+        onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') onToggleSelect?.(photo._id, false) }}
       >
         {inner}
       </div>

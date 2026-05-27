@@ -46,7 +46,7 @@ interface Props {
   onLoadMore: () => void
   selectMode?: boolean
   selectedIds?: Set<string>
-  onToggleSelect?: (id: string) => void
+  onToggleSelect?: (id: string, shiftKey: boolean) => void
 }
 
 export default function PhotoGrid({ photos, density, hasMore, loading, onLoadMore, selectMode, selectedIds, onToggleSelect }: Props) {
