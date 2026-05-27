@@ -1,2 +1,4 @@
-export const metadata = { title: 'Library — clang-photo-manager' }
-export default function LibraryPage() { return null }
+export const metadata = { title: "Clinton Photography" };
+export default function LibraryPage() {
+  return null;
+}

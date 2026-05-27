@@ -31,19 +31,38 @@ export default function LibraryView() {
   const [deleting, setDeleting] = useState(false)
   const fetchingRef = useRef(false)
   const filtersRef = useRef<Filters>(EMPTY_FILTERS)
+  const lastSelectedIdRef = useRef<string | null>(null)
 
-  function toggleSelect(id: string) {
+  function toggleSelect(id: string, shiftKey?: boolean) {
+    if (shiftKey && lastSelectedIdRef.current) {
+      const anchorIdx = photos.findIndex((p) => p._id === lastSelectedIdRef.current)
+      const clickedIdx = photos.findIndex((p) => p._id === id)
+      if (anchorIdx !== -1 && clickedIdx !== -1) {
+        const [start, end] = anchorIdx < clickedIdx
+          ? [anchorIdx, clickedIdx]
+          : [clickedIdx, anchorIdx]
+        const rangeIds = photos.slice(start, end + 1).map((p) => p._id)
+        setSelectedIds((prev) => {
+          const next = new Set(prev)
+          rangeIds.forEach((rid) => next.add(rid))
+          return next
+        })
+        return
+      }
+    }
     setSelectedIds((prev) => {
       const next = new Set(prev)
       if (next.has(id)) { next.delete(id) } else { next.add(id) }
       return next
     })
+    lastSelectedIdRef.current = id
   }
 
   function exitSelectMode() {
     setSelectMode(false)
     setSelectedIds(new Set())
     setBulkDeleteConfirm(false)
+    lastSelectedIdRef.current = null
   }
 
   async function handleBulkDelete() {
