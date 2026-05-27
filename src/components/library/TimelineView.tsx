@@ -1,11 +1,9 @@
 'use client'
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import PhotoCard, { PhotoSummary } from './PhotoCard'
-import { type Density } from './PhotoGrid'
+import { type Density, getColumns, GAP } from './PhotoGrid'
 import styles from './TimelineView.module.css'
-
-const COLUMNS: Record<Density, number> = { compact: 8, default: 5, large: 3 }
 
 interface Props {
   photos: PhotoSummary[]
@@ -38,9 +36,29 @@ function groupByMonth(photos: PhotoSummary[]): TimelineSection[] {
 }
 
 export default function TimelineView({ photos, density, hasMore, loading, onLoadMore, selectMode, selectedIds, onToggleSelect }: Props) {
-  const columns = COLUMNS[density]
-  const sections = useMemo(() => groupByMonth(photos), [photos])
+  const containerRef = useRef<HTMLDivElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const [containerWidth, setContainerWidth] = useState(0)
+  const sections = useMemo(() => groupByMonth(photos), [photos])
+
+  // Measure the actual container width so columns respond to sidebar + padding,
+  // not just the raw window width. useLayoutEffect reads width synchronously
+  // before the first paint — no flash of wrong column count on initial render.
+  useLayoutEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    setContainerWidth(el.getBoundingClientRect().width)
+    const ro = new ResizeObserver(([entry]) => {
+      setContainerWidth(entry.contentRect.width)
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const columns = containerWidth > 0 ? getColumns(density, containerWidth) : 1
+  const cellSize = containerWidth > 0
+    ? Math.floor((containerWidth - GAP * (columns - 1)) / columns)
+    : 200
 
   useEffect(() => {
     const el = sentinelRef.current
@@ -54,7 +72,7 @@ export default function TimelineView({ photos, density, hasMore, loading, onLoad
   }, [hasMore, loading, onLoadMore])
 
   return (
-    <div>
+    <div ref={containerRef}>
       {sections.map((section) => (
         <div key={section.label} className={styles.section}>
           <h2 className={styles.heading}>{section.label}</h2>
@@ -62,7 +80,7 @@ export default function TimelineView({ photos, density, hasMore, loading, onLoad
             className={styles.grid}
             style={{
               gridTemplateColumns: `repeat(${columns}, 1fr)`,
-              gridAutoRows: `${Math.floor((window?.innerWidth ?? 1200) / columns)}px`,
+              gridAutoRows: `${cellSize}px`,
             }}
           >
             {section.photos.map((photo) => (
