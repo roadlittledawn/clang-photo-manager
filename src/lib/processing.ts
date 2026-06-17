@@ -23,6 +23,50 @@ async function downloadFromS3(s3Key: string): Promise<Buffer> {
   return Buffer.from(bytes)
 }
 
+/**
+ * Scan a buffer for embedded JPEG streams (SOI 0xFFD8 … EOI 0xFFD9) and return
+ * the one with the largest pixel area. RAW formats (ORF, CR2, NEF, ARW, …) can't
+ * be decoded by libvips/Sharp, but they embed a full-size JPEG preview that we
+ * can use as the source for thumbnail generation. Each candidate is validated by
+ * letting Sharp read its dimensions, so false SOI markers in sensor data are skipped.
+ */
+async function extractLargestEmbeddedJpeg(buffer: Buffer): Promise<Buffer | null> {
+  const segments: [number, number][] = []
+  let i = 0
+  while (i < buffer.length - 1) {
+    if (buffer[i] === 0xff && buffer[i + 1] === 0xd8) {
+      let j = i + 2
+      while (j < buffer.length - 1) {
+        if (buffer[j] === 0xff && buffer[j + 1] === 0xd9) {
+          j += 2
+          break
+        }
+        j++
+      }
+      segments.push([i, j])
+      i = j
+    } else {
+      i++
+    }
+  }
+
+  let best: { buf: Buffer; area: number } | null = null
+  for (const [start, end] of segments) {
+    const slice = buffer.subarray(start, end)
+    try {
+      const meta = await sharp(slice).metadata()
+      const area = (meta.width ?? 0) * (meta.height ?? 0)
+      if (area > 0 && (!best || area > best.area)) {
+        best = { buf: Buffer.from(slice), area }
+      }
+    } catch {
+      // not a decodable JPEG — skip
+    }
+  }
+
+  return best?.buf ?? null
+}
+
 export async function processPhoto(photoId: string, s3Key: string): Promise<void> {
   await connectDB()
 
@@ -63,17 +107,31 @@ export async function processPhoto(photoId: string, s3Key: string): Promise<void
   let imageWidth: number | undefined
   let imageHeight: number | undefined
 
+  // Determine a Sharp-decodable source. RAW files (ORF, CR2, NEF, ARW, …) can't be
+  // decoded directly, so fall back to the full-size JPEG preview embedded in them.
+  let sourceBuffer = buffer
+  try {
+    await sharp(buffer).metadata()
+  } catch {
+    const preview = await extractLargestEmbeddedJpeg(buffer)
+    if (preview) {
+      sourceBuffer = preview
+      console.log(`[processing] ${photoId}: RAW file — using embedded JPEG preview for thumbnails`)
+    } else {
+      console.error(`[processing] ${photoId}: undecodable image with no embedded JPEG preview; skipping thumbnails`)
+      return
+    }
+  }
+
   for (const { name, px } of THUMBNAIL_SIZES) {
     try {
-      const image = sharp(buffer)
-
       if (name === 'sm') {
-        const meta = await sharp(buffer).rotate().metadata()
+        const meta = await sharp(sourceBuffer).rotate().metadata()
         imageWidth = meta.width
         imageHeight = meta.height
       }
 
-      const webpBuffer = await sharp(buffer)
+      const webpBuffer = await sharp(sourceBuffer)
         .rotate()
         .resize(px, px, { fit: 'inside', withoutEnlargement: true })
         .webp({ quality: 82 })
