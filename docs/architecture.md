@@ -32,13 +32,6 @@ createdAt     Date
 ```
 Index: `shares.token` (for public share lookups)
 
-### AppSettings
-```
-_id           ObjectId
-passwordHash  String | null   — overrides ADMIN_PASSWORD_HASH env var
-updatedAt     Date
-```
-Single document. Created on first password change via `/settings`.
 
 ## API routes
 
@@ -63,8 +56,11 @@ Single document. Created on first password change via `/settings`.
 | GET | `/api/albums/[id]/share` | ✓ | List active shares |
 | DELETE | `/api/albums/[id]/share/[shareId]` | ✓ | Revoke share |
 | GET | `/api/share/[token]` | public | Public album view |
-| GET | `/api/settings` | ✓ | Config status |
-| PATCH | `/api/settings` | ✓ | Change password |
+| GET | `/api/share/[token]/photos/[photoId]` | public | Single photo in a shared album |
+| GET | `/api/settings` | ✓ | Config status and the signed-in account |
+| GET | `/api/me` | ✓ | Signed-in user and token expiry (drives the client's refresh timer) |
+
+✓ means `requireUser()`: `401` without a valid `ca_access` token, `403` without a `photos` grant. `POST`/`PUT`/`PATCH`/`DELETE` under `/api/` also need a same-origin `Origin` (or `Referer`), checked in `src/proxy.ts`.
 
 ## Presigned URL strategy
 
@@ -86,12 +82,12 @@ All S3 objects are private. Every API response that includes photo data generate
 
 ## Auth
 
-NextAuth v5 (beta), JWT strategy. Single user only. `authorize()` in `src/auth.ts`:
-1. Check `AppSettings.passwordHash` (set via Settings page)
-2. Fall back to `ADMIN_PASSWORD_HASH` env var
-3. Compare with bcryptjs
+Sign-in is handled by [clang-auth](https://github.com/roadlittledawn/service-clang-auth-claude) at `https://auth.clintonlangosch.com`. It sets a 15-minute ES256 JWT, `ca_access`, on `.clintonlangosch.com`; the app verifies it locally against the service's public JWKS (no call per request) and stores no passwords. Access means a `photos` grant with any role. The app is single-user: there's no user table and no owner on photos or albums. See [clang-auth-migration.md](clang-auth-migration.md).
 
-Session is a JWT; `auth()` is called at the top of every protected API route.
+- `src/lib/auth/clang-auth.ts`: token verification and pure helpers. No DB or Next.js imports, so the proxy and the tests can use it.
+- `src/lib/auth/current-user.ts`: `getCurrentUser()` and `requireUser()`, the only supported auth checks on the server.
+- `src/proxy.ts`: redirects signed-out page requests to clang-auth, answers `403` without a grant, leaves `/share/*` and `/api/share/*` public, lets `/api` through to the handlers, and refuses cross-origin API writes.
+- `src/lib/auth/client.ts` and `src/components/layout/AuthProvider.tsx`: `authFetch()` (refresh and retry once on `401`), a refresh timer that renews the token before it expires, and sign-out. Sign-out lives in the logo menu in `TopBar`, and signs you out of every `*.clintonlangosch.com` app.
 
 ## Caveats
 

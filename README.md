@@ -12,7 +12,7 @@ A personal photo library manager. Upload, organize, and search your photo collec
 - **NL search** — describe what you're looking for in plain English; Claude parses intent
 - **Albums** — create/rename/delete; add/remove individual photos; bulk-select photos from the library grid and add to an album in one step; search albums by name; set cover photo
 - **Sharing** — generate time-limited public links for albums (no auth required for viewer)
-- **Settings** — config status dashboard; change password at runtime
+- **Settings** — config status dashboard and account info (sign-out is in the menu under your name, top left)
 
 ## Requirements
 
@@ -47,21 +47,18 @@ cp .env.local.example .env.local
 | `AWS_SECRET_ACCESS_KEY` | AWS secret key |
 | `AWS_S3_BUCKET` | S3 bucket name (must be **private**) |
 | `ANTHROPIC_API_KEY` | Anthropic API key |
-| `AUTH_SECRET` | Random 32-char secret (`openssl rand -base64 32`) |
-| `NEXTAUTH_URL` | App base URL (`http://localhost:3000` for local) |
-| `ADMIN_EMAIL` | Login email |
-| `ADMIN_PASSWORD_HASH` | bcrypt hash of your password |
+| `AUTH_BASE_URL` | clang-auth URL (`https://auth.clintonlangosch.com`; `http://auth.localtest.me:4000` locally) |
+| `AUTH_APP_SLUG` | This app's clang-auth slug: `photos` |
 
-**Generate a password hash:**
+### Authentication
+
+Sign-in is handled by [clang-auth](https://github.com/roadlittledawn/service-clang-auth-claude): one sign-in for every `*.clintonlangosch.com` app. The app stores no passwords. To give an account access:
+
 ```bash
-node -e "const b=require('bcryptjs'); b.hash('yourpassword',12).then(console.log)"
+clang-auth grant set you@example.com photos --role admin
 ```
 
-> **Gotcha:** bcrypt hashes contain `$` signs. In `.env.local`, dotenv expands bare `$` as variable references — escape every `$` with a backslash:
-> ```
-> ADMIN_PASSWORD_HASH=\$2b\$12\$...
-> ```
-> Single quotes do **not** work here; only backslash escaping does.
+Shared album links (`/share/<token>`) are public and need no account. Details: [`docs/clang-auth-migration.md`](docs/clang-auth-migration.md).
 
 ### 3. S3 bucket configuration
 
@@ -72,18 +69,29 @@ Recommended CORS configuration for uploads:
 [{
   "AllowedHeaders": ["*"],
   "AllowedMethods": ["PUT", "GET"],
-  "AllowedOrigins": ["http://localhost:3000", "https://yourdomain.com"],
+  "AllowedOrigins": ["http://photos.localtest.me:3005", "https://photos.clintonlangosch.com"],
   "MaxAgeSeconds": 3000
 }]
 ```
 
 ### 4. Run locally
 
+Run [clang-auth locally](https://github.com/roadlittledawn/service-clang-auth-claude#quickstart-local-development) on `auth.localtest.me:4000`, and register this app there once:
+
+```bash
+clang-auth app create photos --name Photos --origin http://photos.localtest.me:3005
+clang-auth grant set dev@localtest.me photos --role admin
+```
+
+Then:
+
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and log in with your configured credentials.
+Open [http://photos.localtest.me:3005](http://photos.localtest.me:3005), **not** `localhost` (the auth cookie is set on `.localtest.me` and never sent to `localhost`), and sign in as `dev@localtest.me`.
+
+> `.env.local` may point at the real database and bucket. Override `MONGODB_URI` with a local database before testing uploads or deletes.
 
 ## Deployment
 
@@ -91,8 +99,10 @@ Open [http://localhost:3000](http://localhost:3000) and log in with your configu
 
 1. Push to GitHub
 2. Import repo at [vercel.com/new](https://vercel.com/new)
-3. Add all environment variables in the Vercel dashboard
+3. Add all environment variables in the Vercel dashboard, for **Production and Preview**. `AUTH_BASE_URL` and `AUTH_APP_SLUG` are needed at runtime; the build itself succeeds without them.
 4. Deploy
+
+> **Previews:** `*.vercel.app` preview URLs can't receive the clang-auth cookie (it's set on `.clintonlangosch.com`), so on a preview only shared album pages work; everything else sends you to clang-auth, which refuses the unregistered origin. Test sign-in locally or on production.
 
 The app uses Next.js App Router and is compatible with Vercel's serverless runtime. Sharp's native binaries are auto-detected by Vercel — no extra config needed.
 

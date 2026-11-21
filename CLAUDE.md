@@ -7,7 +7,7 @@
 - **Next.js 16** (App Router), TypeScript, CSS Modules (dark-mode only)
 - **MongoDB + Mongoose** — single Atlas cluster; see `src/models/`
 - **AWS S3** — private bucket; all access via presigned GET URLs (1hr TTL)
-- **NextAuth v5** (beta) — JWT strategy, single-user credentials + bcrypt
+- **clang-auth** — SSO via the `ca_access` cookie (ES256 JWT verified with `jose`); see `docs/clang-auth-migration.md`
 - **Sharp** — WebP thumbnail generation (sm 400px / md 1200px / lg 2400px)
 - **exifr** — EXIF extraction
 - **@tanstack/react-virtual** — `useWindowVirtualizer` for photo grid
@@ -53,14 +53,17 @@ export default function Page() { return <Suspense><Inner /></Suspense> }
 - **Mongoose models** use `mongoose.models.X ?? mongoose.model(...)` to avoid hot-reload re-registration
 - **Background jobs** use `after()` from `next/server` (stable since v15.1) — used in upload pipeline
 - **No Tailwind** — CSS Modules only
-- **Single user** — no multi-user support; all auth routes check `await auth()` from `src/auth.ts`
+- **Single user** — no multi-user support; every protected API route starts with `const guard = await requireUser(); if (guard.response) return guard.response` (`src/lib/auth/current-user.ts`). Client calls to protected APIs use `authFetch()` from `src/lib/auth/client.ts`, never plain `fetch()`, so the 15-minute token refreshes
 
 ## Key files
 
 | File | Purpose |
 |---|---|
-| `src/auth.ts` | NextAuth v5 config; checks AppSettings.passwordHash first, then env var |
-| `src/proxy.ts` | Route protection (Next.js 16 renamed middleware → proxy); public: `/login`, `/share/*`, `/api/share/*`, `/api/auth` |
+| `src/lib/auth/clang-auth.ts` | Token verification and pure helpers (edge-safe, no DB) |
+| `src/lib/auth/current-user.ts` | `getCurrentUser()` / `requireUser()` for route handlers |
+| `src/lib/auth/client.ts` | Browser: `authFetch()`, refresh, sign-out |
+| `src/components/layout/AuthProvider.tsx` | `useAuth()`; refresh timer; skipped on `/share/*` |
+| `src/proxy.ts` | Route protection (Next.js 16 renamed middleware → proxy); public: `/login`, `/share/*`, `/api/share/*`; CSRF origin check on API writes |
 | `src/lib/mongodb.ts` | Cached Mongoose connection |
 | `src/lib/s3.ts` | S3Client singleton |
 | `src/lib/anthropic.ts` | Anthropic client singleton |
@@ -69,7 +72,6 @@ export default function Page() { return <Suspense><Inner /></Suspense> }
 | `src/lib/hash.ts` | SHA-256 via SubtleCrypto (client-side) |
 | `src/models/Photo.ts` | Photo schema with embedded tags |
 | `src/models/Album.ts` | Album schema with embedded AlbumShare subdocs |
-| `src/models/AppSettings.ts` | Single-doc settings (runtime password hash) |
 | `src/app/globals.css` | Design tokens (CSS custom properties) |
 | `TASKS.md` | Project task checklist — keep updated as work is completed |
 
@@ -103,7 +105,8 @@ All S3 keys stored in DB; presigned GET URLs generated fresh on every API respon
 ## Common commands
 
 ```bash
-npm run dev      # local dev server (http://localhost:3000)
+npm run dev      # local dev server: open http://photos.localtest.me:3005 (not localhost; needs local clang-auth)
+npm run test:auth # auth unit tests (no network)
 npm run build    # production build
 npm run lint     # ESLint
 ```
