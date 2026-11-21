@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
-import { auth } from '@/auth'
+import { requireUser } from '@/lib/auth/current-user'
 import { connectDB } from '@/lib/mongodb'
 import { Album } from '@/models/Album'
 
@@ -8,8 +8,8 @@ type RouteContext = { params: Promise<{ id: string }> }
 
 // POST /api/albums/[id]/share — generate a share token
 export async function POST(req: Request, { params }: RouteContext) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { id } = await params
   const body = await req.json().catch(() => ({}))
@@ -38,8 +38,8 @@ export async function POST(req: Request, { params }: RouteContext) {
 
 // GET /api/albums/[id]/share — list active shares
 export async function GET(_req: Request, { params }: RouteContext) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { id } = await params
   await connectDB()

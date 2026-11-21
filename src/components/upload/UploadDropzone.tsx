@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react'
 import { sha256File } from '@/lib/hash'
 import DuplicateWarning, { ExistingPhotoInfo } from './DuplicateWarning'
 import styles from './UploadDropzone.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 type FileStatus =
   | 'queued'
@@ -78,7 +79,7 @@ export default function UploadDropzone() {
     let existingPhoto: ExistingPhotoInfo | undefined
 
     try {
-      const res = await fetch('/api/photos/check-duplicate', {
+      const res = await authFetch('/api/photos/check-duplicate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sha256: hash }),
@@ -111,7 +112,7 @@ export default function UploadDropzone() {
     let uploadUrl: string
     let s3Key: string
     try {
-      const res = await fetch('/api/photos/presign', {
+      const res = await authFetch('/api/photos/presign', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -152,7 +153,7 @@ export default function UploadDropzone() {
     // 5. Register in DB (triggers background EXIF + thumbnail jobs)
     update(id, { status: 'processing', progress: 100 })
     try {
-      await fetch('/api/photos', {
+      await authFetch('/api/photos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

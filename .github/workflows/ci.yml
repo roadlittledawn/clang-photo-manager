@@ -25,6 +25,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Auth tests
+        run: npm run test:auth
+
       - name: Build
         run: npm run build
         env:
@@ -35,7 +38,5 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ci-secret
           AWS_S3_BUCKET: ci-bucket
           ANTHROPIC_API_KEY: ci-anthropic-key
-          AUTH_SECRET: ci-auth-secret-32-chars-minimum!!
-          ADMIN_EMAIL: ci@example.com
-          ADMIN_PASSWORD_HASH: $2a$12$placeholder.hash.for.ci.only
-          NEXTAUTH_URL: http://localhost:3000
+          AUTH_BASE_URL: https://auth.test
+          AUTH_APP_SLUG: photos

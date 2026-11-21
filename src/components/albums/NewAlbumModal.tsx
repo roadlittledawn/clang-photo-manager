@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import styles from './NewAlbumModal.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 interface Props {
   onCreated: (album: { _id: string; name: string }) => void
@@ -25,7 +26,7 @@ export default function NewAlbumModal({ onCreated, onClose }: Props) {
     if (!name.trim()) return
     setSaving(true)
     try {
-      const res = await fetch('/api/albums', {
+      const res = await authFetch('/api/albums', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name }),

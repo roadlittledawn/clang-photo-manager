@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import styles from './AlbumShareModal.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 interface Share {
   _id: string
@@ -23,7 +24,7 @@ export default function AlbumShareModal({ albumId, albumName, onClose }: Props) 
   const [copiedToken, setCopiedToken] = useState<string | null>(null)
 
   useEffect(() => {
-    fetch(`/api/albums/${albumId}/share`)
+    authFetch(`/api/albums/${albumId}/share`)
       .then((r) => r.json())
       .then((d) => setShares(d.shares ?? []))
       .finally(() => setLoading(false))
@@ -48,7 +49,7 @@ export default function AlbumShareModal({ albumId, albumName, onClose }: Props) 
   async function createLink() {
     setCreating(true)
     try {
-      const res = await fetch(`/api/albums/${albumId}/share`, {
+      const res = await authFetch(`/api/albums/${albumId}/share`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ daysValid }),
@@ -61,7 +62,7 @@ export default function AlbumShareModal({ albumId, albumName, onClose }: Props) 
   }
 
   async function revokeLink(shareId: string) {
-    const res = await fetch(`/api/albums/${albumId}/share/${shareId}`, { method: 'DELETE' })
+    const res = await authFetch(`/api/albums/${albumId}/share/${shareId}`, { method: 'DELETE' })
     if (res.ok) setShares((prev) => prev.filter((s) => s._id !== shareId))
   }
 

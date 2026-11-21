@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
-import { auth } from '@/auth'
+import { requireUser } from '@/lib/auth/current-user'
 import { connectDB } from '@/lib/mongodb'
 import { Photo } from '@/models/Photo'
 
 export async function GET() {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   await connectDB()
 

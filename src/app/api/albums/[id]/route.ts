@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { Types } from 'mongoose'
-import { auth } from '@/auth'
+import { requireUser } from '@/lib/auth/current-user'
 import { connectDB } from '@/lib/mongodb'
 import { s3, S3_BUCKET } from '@/lib/s3'
 import { Album } from '@/models/Album'
@@ -17,8 +17,8 @@ async function signKey(key: string | undefined): Promise<string | null> {
 
 // GET /api/albums/[id]  — album metadata + paginated photos
 export async function GET(req: Request, { params }: RouteContext) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { id } = await params
   const { searchParams } = new URL(req.url)
@@ -66,8 +66,8 @@ export async function GET(req: Request, { params }: RouteContext) {
 
 // PATCH /api/albums/[id]
 export async function PATCH(req: Request, { params }: RouteContext) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { id } = await params
   const body = await req.json()
@@ -113,8 +113,8 @@ export async function PATCH(req: Request, { params }: RouteContext) {
 
 // DELETE /api/albums/[id]  — photos remain in library
 export async function DELETE(_req: Request, { params }: RouteContext) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { id } = await params
   await connectDB()

@@ -10,6 +10,7 @@ import FilterChips from './FilterChips'
 import { PhotoSummary } from './PhotoCard'
 import BulkAddToAlbumModal from '../albums/BulkAddToAlbumModal'
 import styles from './LibraryView.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 const PAGE_SIZE = 50
 const EMPTY_FILTERS: Filters = { tags: [], dateFrom: '', dateTo: '', camera: '' }
@@ -69,7 +70,7 @@ export default function LibraryView() {
     setDeleting(true)
     const ids = Array.from(selectedIds)
     const results = await Promise.all(
-      ids.map((id) => fetch(`/api/photos/${id}`, { method: 'DELETE' }).then((r) => ({ id, ok: r.ok })))
+      ids.map((id) => authFetch(`/api/photos/${id}`, { method: 'DELETE' }).then((r) => ({ id, ok: r.ok })))
     )
     const deletedIds = new Set(results.filter((r) => r.ok).map((r) => r.id))
     setPhotos((prev) => prev.filter((p) => !deletedIds.has(p._id)))
@@ -109,7 +110,7 @@ export default function LibraryView() {
       if (currentFilters.dateTo)           qs.set('dateTo', currentFilters.dateTo)
       if (currentFilters.camera)           qs.set('camera', currentFilters.camera)
 
-      const res = await fetch(`/api/photos?${qs}`)
+      const res = await authFetch(`/api/photos?${qs}`)
       if (!res.ok) throw new Error('Fetch failed')
       const data = await res.json()
 

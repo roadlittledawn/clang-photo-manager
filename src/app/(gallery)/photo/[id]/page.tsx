@@ -7,6 +7,7 @@ import ExifPanel from '@/components/viewer/ExifPanel'
 import AlbumPicker from '@/components/albums/AlbumPicker'
 import { BackArrowIcon, ExternalLinkIcon, AlbumAddIcon, InfoIcon, ChevronLeftIcon, ChevronRightIcon, RotateCWIcon, RotateCCWIcon, TrashIcon } from '@/components/ui/icons'
 import styles from './page.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 interface Tag { name: string; slug: string; source: 'ai' | 'manual'; confidence?: number }
 
@@ -56,7 +57,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
   async function loadPhoto(photoId: string) {
     setLoading(true)
     try {
-      const res = await fetch(`/api/photos/${photoId}`)
+      const res = await authFetch(`/api/photos/${photoId}`)
       if (!res.ok) throw new Error('Not found')
       const json = await res.json()
       setData(json)
@@ -73,7 +74,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
     const delta = dir === 'cw' ? 90 : -90
     const next = ((rotation + delta) + 360) % 360
     setRotation(next)
-    await fetch(`/api/photos/${photo._id}`, {
+    await authFetch(`/api/photos/${photo._id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ rotation: next }),
@@ -86,7 +87,7 @@ export default function PhotoPage({ params }: { params: Promise<{ id: string }> 
     setDeleting(true)
     deleteAbortRef.current = new AbortController()
     try {
-      const res = await fetch(`/api/photos/${photo._id}`, { method: 'DELETE', signal: deleteAbortRef.current.signal })
+      const res = await authFetch(`/api/photos/${photo._id}`, { method: 'DELETE', signal: deleteAbortRef.current.signal })
       setDeleting(false)
       if (!res.ok) { setDeleteError(true); return }
       if (data?.nextId) router.push(`/photo/${data.nextId}`)

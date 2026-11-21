@@ -3,15 +3,15 @@ import { after } from 'next/server'
 import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import mongoose from 'mongoose'
-import { auth } from '@/auth'
+import { requireUser } from '@/lib/auth/current-user'
 import { connectDB } from '@/lib/mongodb'
 import { s3, S3_BUCKET } from '@/lib/s3'
 import { Photo } from '@/models/Photo'
 import { processPhoto } from '@/lib/processing'
 
 export async function GET(req: Request) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { searchParams } = new URL(req.url)
   const cursor    = searchParams.get('cursor') ?? undefined
@@ -96,8 +96,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { s3Key, filename, mimeType, sha256, sizeBytes } = await req.json()
   if (!s3Key || !filename || !mimeType || !sha256 || !sizeBytes) {

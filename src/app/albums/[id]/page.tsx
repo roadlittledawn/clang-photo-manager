@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import AlbumShareModal from '@/components/albums/AlbumShareModal'
 import AlbumSettingsModal from '@/components/albums/AlbumSettingsModal'
 import styles from './page.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 interface Photo {
   _id: string
@@ -41,7 +42,7 @@ export default function AlbumDetailPage({ params }: { params: Promise<{ id: stri
     if (offset === 0) setLoading(true)
     else setLoadingMore(true)
     try {
-      const res = await fetch(`/api/albums/${id}?offset=${offset}&limit=50`)
+      const res = await authFetch(`/api/albums/${id}?offset=${offset}&limit=50`)
       if (!res.ok) { router.push('/albums'); return }
       const data = await res.json()
       setAlbum(data.album)
@@ -72,7 +73,7 @@ export default function AlbumDetailPage({ params }: { params: Promise<{ id: stri
   async function removePhoto(photoId: string) {
     setPhotos((prev) => prev.filter((p) => p._id !== photoId))
     setAlbum((a) => a ? { ...a, photoCount: a.photoCount - 1 } : a)
-    await fetch(`/api/albums/${id}`, {
+    await authFetch(`/api/albums/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ removePhotoId: photoId }),
@@ -80,7 +81,7 @@ export default function AlbumDetailPage({ params }: { params: Promise<{ id: stri
   }
 
   async function handleDelete() {
-    const res = await fetch(`/api/albums/${id}`, { method: 'DELETE' })
+    const res = await authFetch(`/api/albums/${id}`, { method: 'DELETE' })
     if (res.ok) router.push('/albums')
   }
 

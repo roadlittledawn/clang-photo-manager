@@ -1,16 +1,12 @@
 import { NextResponse } from 'next/server'
-import bcrypt from 'bcryptjs'
-import { auth } from '@/auth'
-import { connectDB } from '@/lib/mongodb'
-import { AppSettings } from '@/models/AppSettings'
+import { authSettings } from '@/lib/auth/clang-auth'
+import { requireUser } from '@/lib/auth/current-user'
 
-// GET /api/settings — return masked config status
+// GET /api/settings — return masked config status and the signed-in account
 export async function GET() {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  await connectDB()
-  const settings = await AppSettings.findOne().lean()
+  const guard = await requireUser()
+  if (guard.response) return guard.response
+  const { user } = guard
 
   return NextResponse.json({
     s3: {
@@ -28,43 +24,10 @@ export async function GET() {
         : null,
     },
     account: {
-      email:           process.env.ADMIN_EMAIL ?? null,
-      passwordFromDb:  !!settings?.passwordHash,
+      email:       user.email,
+      name:        user.name,
+      roles:       user.roles,
+      authBaseUrl: authSettings().authBaseUrl,
     },
   })
-}
-
-// PATCH /api/settings — change password
-export async function PATCH(req: Request) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  const { currentPassword, newPassword } = await req.json()
-
-  if (!currentPassword || !newPassword) {
-    return NextResponse.json({ error: 'currentPassword and newPassword required' }, { status: 400 })
-  }
-  if ((newPassword as string).length < 8) {
-    return NextResponse.json({ error: 'Password must be at least 8 characters' }, { status: 400 })
-  }
-
-  await connectDB()
-  const settings = await AppSettings.findOne()
-  const currentHash = settings?.passwordHash ?? process.env.ADMIN_PASSWORD_HASH
-
-  if (!currentHash || !bcrypt.compareSync(currentPassword, currentHash)) {
-    return NextResponse.json({ error: 'Current password is incorrect' }, { status: 403 })
-  }
-
-  const newHash = await bcrypt.hash(newPassword, 12)
-
-  if (settings) {
-    settings.passwordHash = newHash
-    settings.updatedAt = new Date()
-    await settings.save()
-  } else {
-    await AppSettings.create({ passwordHash: newHash })
-  }
-
-  return NextResponse.json({ ok: true })
 }

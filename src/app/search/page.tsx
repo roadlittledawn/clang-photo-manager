@@ -6,6 +6,7 @@ import TopBar from '@/components/layout/TopBar'
 import PhotoCard, { PhotoSummary } from '@/components/library/PhotoCard'
 import { SearchIcon } from '@/components/ui/icons'
 import styles from './page.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 export default function SearchPage() {
   return (
@@ -41,7 +42,7 @@ function SearchContent() {
     try {
       const params = new URLSearchParams({ q, limit: '48' })
       if (cursor) params.set('cursor', cursor)
-      const res = await fetch(`/api/search?${params}`)
+      const res = await authFetch(`/api/search?${params}`)
       const data = await res.json()
 
       setPhotos((prev) => append ? [...prev, ...(data.photos ?? [])] : (data.photos ?? []))

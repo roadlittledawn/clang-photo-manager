@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import styles from './FilterSidebar.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 export interface Filters {
   tags: string[]    // tag slugs
@@ -27,8 +28,8 @@ export default function FilterSidebar({ filters, onChange, mobileOpen = false, o
   const [cameras, setCameras] = useState<CameraOption[]>([])
 
   useEffect(() => {
-    fetch('/api/tags').then((r) => r.json()).then((d) => setTags(d.tags ?? []))
-    fetch('/api/cameras').then((r) => r.json()).then((d) => setCameras(d.cameras ?? []))
+    authFetch('/api/tags').then((r) => r.json()).then((d) => setTags(d.tags ?? []))
+    authFetch('/api/cameras').then((r) => r.json()).then((d) => setCameras(d.cameras ?? []))
   }, [])
 
   const filteredTags = tagSearch
