@@ -10,12 +10,12 @@ Reference docs, in the clang-auth repo (`~/Projects/service-clang-auth-claude`):
 |---|---|
 | Plan | Drafted 2026-11-21. D1, D3 and D7 confirmed the same day. |
 | Code (Parts 1–4) | **Done** on this branch (2026-11-21). `npm run test:auth` (21 tests), `npm run lint` (no new warnings), and `npm run build` pass; the build lists `ƒ Proxy (Middleware)`. The build also succeeds with **no** env vars set, so a preview build can't fail on missing auth config. |
-| Local checks | **Done** (2026-11-21, local clang-auth and a throwaway local database, with minted tokens). Signed out: pages `307` to clang-auth with the full `redirect_uri`, APIs answer `401` JSON, `/share/*` and `/api/share/*` stay public, `/api/auth/session` is `404`, and `/login?callbackUrl=//evil.test` returns to `/`. Signed in: `/api/me`, `/api/settings` and reads work, and a same-origin `POST /api/albums` succeeds. A sibling-subdomain `Origin`, or no `Origin` at all, gets `403`. A user without a `photos` grant gets `403` on pages and APIs. The old host gets a `308` to the same path and query on `photos.clintonlangosch.com`. clang-auth answers refresh CORS for the local origin. **Not yet checked in a browser:** the logo menu, the refresh timer, `authFetch` retry, and sign-out. |
+| Local checks | **Done** (2026-11-21, local clang-auth and a throwaway local database, with minted tokens). Signed out: pages `307` to clang-auth with the full `redirect_uri`, APIs answer `401` JSON, `/share/*` and `/api/share/*` stay public, `/api/auth/session` is `404`, and `/login?callbackUrl=//evil.test` returns to `/`. Signed in: `/api/me`, `/api/settings` and reads work, and a same-origin `POST /api/albums` succeeds. A sibling-subdomain `Origin`, or no `Origin` at all, gets `403`. A user without a `photos` grant gets `403` on pages and APIs. The old host gets a `308` to the same path and query on `photos.clintonlangosch.com`. clang-auth answers refresh CORS for the local origin. Browser flow (logo menu, refresh, sign-out) verified locally by you the same day. |
 | P1 | **Done 2026-11-21.** Domain added to the Vercel project, and Netlify DNS CNAME `photos → c262f9464cd99fcf.vercel-dns-017.com`. TLS was issued within about 15 s; the domain serves the current production app until the merge. |
 | P2 | **Not needed.** The bucket's CORS already allows every origin (`AllowedOrigins: ["*"]`), so uploads work from the new domain. Narrowing it to the app's origins is optional (C3). |
 | P3 | **Done 2026-11-21:** prod app `photos` (origin `https://photos.clintonlangosch.com`), with you granted `photos → admin`. |
 | P4 | **Done 2026-11-21.** `AUTH_BASE_URL` and `AUTH_APP_SLUG` set in Vercel. |
-| Cutover | Not started. |
+| Cutover | PR #27 merged to `main` 2026-11-21. Next: V1 on production, then cleanup (C1–C4) in a couple of weeks. |
 
 ## Goal
 
