@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import styles from './TagEditor.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 interface Tag {
   name: string
@@ -25,7 +26,7 @@ export default function TagEditor({ photoId, tags, onTagsChange }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    fetch('/api/tags')
+    authFetch('/api/tags')
       .then((r) => r.json())
       .then((d) => setAllTags(d.tags ?? []))
   }, [])
@@ -44,7 +45,7 @@ export default function TagEditor({ photoId, tags, onTagsChange }: Props) {
     const slug = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
     if (tags.some((t) => t.slug === slug)) return
 
-    const res = await fetch(`/api/photos/${photoId}`, {
+    const res = await authFetch(`/api/photos/${photoId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ addTag: trimmed }),
@@ -58,7 +59,7 @@ export default function TagEditor({ photoId, tags, onTagsChange }: Props) {
   }
 
   async function removeTag(slug: string) {
-    const res = await fetch(`/api/photos/${photoId}`, {
+    const res = await authFetch(`/api/photos/${photoId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ removeTagSlug: slug }),

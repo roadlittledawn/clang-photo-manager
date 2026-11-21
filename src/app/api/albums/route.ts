@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { Types } from 'mongoose'
-import { auth } from '@/auth'
+import { requireUser } from '@/lib/auth/current-user'
 import { connectDB } from '@/lib/mongodb'
 import { s3, S3_BUCKET } from '@/lib/s3'
 import { Album } from '@/models/Album'
@@ -19,8 +19,8 @@ function slugify(name: string): string {
 
 // GET /api/albums
 export async function GET() {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   await connectDB()
   const albums = await Album.find().sort({ createdAt: -1 }).lean()
@@ -52,8 +52,8 @@ export async function GET() {
 
 // POST /api/albums
 export async function POST(req: Request) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { name } = await req.json()
   if (!name?.trim()) return NextResponse.json({ error: 'name required' }, { status: 400 })

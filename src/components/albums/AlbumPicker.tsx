@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import styles from './AlbumPicker.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 interface AlbumOption {
   _id: string
@@ -23,7 +24,7 @@ export default function AlbumPicker({ photoId, currentAlbumIds = [], onClose }: 
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    fetch('/api/albums')
+    authFetch('/api/albums')
       .then((r) => r.json())
       .then((d) => setAlbums(d.albums ?? []))
       .finally(() => setLoading(false))
@@ -52,7 +53,7 @@ export default function AlbumPicker({ photoId, currentAlbumIds = [], onClose }: 
       ? { removePhotoId: photoId }
       : { addPhotoId: photoId }
 
-    const res = await fetch(`/api/albums/${albumId}`, {
+    const res = await authFetch(`/api/albums/${albumId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

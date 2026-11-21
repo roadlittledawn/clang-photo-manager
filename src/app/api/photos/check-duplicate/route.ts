@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { GetObjectCommand } from '@aws-sdk/client-s3'
-import { auth } from '@/auth'
+import { requireUser } from '@/lib/auth/current-user'
 import { connectDB } from '@/lib/mongodb'
 import { s3, S3_BUCKET } from '@/lib/s3'
 import { Photo } from '@/models/Photo'
 
 export async function POST(req: Request) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { sha256 } = await req.json()
   if (!sha256) return NextResponse.json({ error: 'sha256 required' }, { status: 400 })

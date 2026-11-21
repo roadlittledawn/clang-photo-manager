@@ -32,6 +32,14 @@ export function ChevronLeftIcon({ size = 16, ...rest }: IconProps) {
   )
 }
 
+export function ChevronDownIcon({ size = 16, ...rest }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" {...rest}>
+      <polyline points="4 6 8 10 12 6" />
+    </svg>
+  )
+}
+
 export function ChevronRightIcon({ size = 16, ...rest }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" {...rest}>

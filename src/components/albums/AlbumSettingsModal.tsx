@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import styles from './AlbumSettingsModal.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 interface Props {
   albumId: string
@@ -41,7 +42,7 @@ export default function AlbumSettingsModal({
     setSaving(true)
     setError(null)
     try {
-      const res = await fetch(`/api/albums/${albumId}`, {
+      const res = await authFetch(`/api/albums/${albumId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name.trim(), shareMetadata }),

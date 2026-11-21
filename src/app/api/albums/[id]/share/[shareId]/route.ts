@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { auth } from '@/auth'
+import { requireUser } from '@/lib/auth/current-user'
 import { connectDB } from '@/lib/mongodb'
 import { Album } from '@/models/Album'
 
@@ -7,8 +7,8 @@ type RouteContext = { params: Promise<{ id: string; shareId: string }> }
 
 // DELETE /api/albums/[id]/share/[shareId] — revoke a share link
 export async function DELETE(_req: Request, { params }: RouteContext) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { id, shareId } = await params
   await connectDB()

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { auth } from '@/auth'
+import { requireUser } from '@/lib/auth/current-user'
 import { connectDB } from '@/lib/mongodb'
 import { s3, S3_BUCKET } from '@/lib/s3'
 import { Photo } from '@/models/Photo'
@@ -15,8 +15,8 @@ async function signKey(key: string | undefined, ttl = 3600): Promise<string | nu
 
 // GET /api/photos/[id]
 export async function GET(_req: Request, { params }: RouteContext) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { id } = await params
   await connectDB()
@@ -65,8 +65,8 @@ export async function GET(_req: Request, { params }: RouteContext) {
 
 // PATCH /api/photos/[id]
 export async function PATCH(req: Request, { params }: RouteContext) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { id } = await params
   const { addTag, removeTagSlug, rotation } = await req.json()
@@ -98,8 +98,8 @@ export async function PATCH(req: Request, { params }: RouteContext) {
 
 // DELETE /api/photos/[id]
 export async function DELETE(_req: Request, { params }: RouteContext) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { id } = await params
   await connectDB()

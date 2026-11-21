@@ -5,6 +5,7 @@ import Link from 'next/link'
 import AlbumCard, { AlbumSummary } from '@/components/albums/AlbumCard'
 import NewAlbumModal from '@/components/albums/NewAlbumModal'
 import styles from './page.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 export default function AlbumsPage() {
   const [albums, setAlbums] = useState<AlbumSummary[]>([])
@@ -13,7 +14,7 @@ export default function AlbumsPage() {
   const [query, setQuery] = useState('')
 
   useEffect(() => {
-    fetch('/api/albums')
+    authFetch('/api/albums')
       .then((r) => r.json())
       .then((d) => setAlbums(d.albums ?? []))
       .finally(() => setLoading(false))

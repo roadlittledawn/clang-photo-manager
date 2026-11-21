@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { PutObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { auth } from '@/auth'
+import { requireUser } from '@/lib/auth/current-user'
 import { s3, S3_BUCKET } from '@/lib/s3'
 
 const MIME_TO_EXT: Record<string, string> = {
@@ -24,8 +24,8 @@ function extFromMime(mimeType: string, filename: string): string {
 }
 
 export async function POST(req: Request) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const guard = await requireUser()
+  if (guard.response) return guard.response
 
   const { filename, mimeType, sha256 } = await req.json()
   if (!filename || !mimeType || !sha256) {

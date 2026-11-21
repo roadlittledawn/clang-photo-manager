@@ -11,12 +11,104 @@
   padding: 0 var(--space-4);
 }
 
+.account {
+  position: relative;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 200px;
+}
+
 .logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  background: none;
+  border: none;
+  padding: var(--space-1) var(--space-2);
+  margin-left: calc(-1 * var(--space-2));
+  border-radius: var(--radius-sm);
+  font: inherit;
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--color-text-primary);
   white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.logo:hover,
+.logo[aria-expanded='true'] {
+  background: var(--color-bg-elevated);
+}
+
+.logo svg {
   flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+.logoText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: calc(-1 * var(--space-2));
+  z-index: 60;
+  min-width: 220px;
+  max-width: calc(100vw - 2 * var(--space-4));
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.menuEmail {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--color-bg-elevated);
+}
+
+.menuItem:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.menuDivider {
+  height: 1px;
+  background: var(--color-border);
+  margin: var(--space-1) 0;
+}
+
+.menuCaption {
+  padding: var(--space-1) var(--space-3) 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 
 .search {
@@ -80,6 +172,7 @@
   .nav { display: none; }
   .search { max-width: none; }
   .logo { font-size: var(--font-size-sm); }
+  .account { max-width: 120px; }
 }
 
 .actions {

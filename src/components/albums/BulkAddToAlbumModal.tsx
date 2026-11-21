@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import styles from './BulkAddToAlbumModal.module.css'
+import { authFetch } from '@/lib/auth/client'
 
 interface AlbumOption {
   _id: string
@@ -35,7 +36,7 @@ export default function BulkAddToAlbumModal({ photoIds, onClose, onDone }: Props
   }, [onClose])
 
   useEffect(() => {
-    fetch('/api/albums')
+    authFetch('/api/albums')
       .then((r) => r.json())
       .then((d) => setAlbums(d.albums ?? []))
       .finally(() => setLoadingAlbums(false))
@@ -63,7 +64,7 @@ export default function BulkAddToAlbumModal({ photoIds, onClose, onDone }: Props
     setSaving(true)
     setError(null)
     try {
-      const res = await fetch(`/api/albums/${selectedAlbumId}`, {
+      const res = await authFetch(`/api/albums/${selectedAlbumId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ addPhotoIds: photoIds }),
@@ -82,7 +83,7 @@ export default function BulkAddToAlbumModal({ photoIds, onClose, onDone }: Props
     setSaving(true)
     setError(null)
     try {
-      const createRes = await fetch('/api/albums', {
+      const createRes = await authFetch('/api/albums', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name }),
@@ -91,7 +92,7 @@ export default function BulkAddToAlbumModal({ photoIds, onClose, onDone }: Props
       if (!createRes.ok) throw new Error(createData?.error ?? `Failed to create album (${createRes.status})`)
       const { album } = createData
 
-      const addRes = await fetch(`/api/albums/${album._id}`, {
+      const addRes = await authFetch(`/api/albums/${album._id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ addPhotoIds: photoIds }),
