@@ -102,6 +102,17 @@ All S3 keys stored in DB; presigned GET URLs generated fresh on every API respon
 - **Auto-tagging**: `src/lib/tagging.ts` — presigns md thumbnail, sends to Claude Vision, parses `{scene, landmarks, confidence}` JSON, slugifies and saves
 - **NL search**: `src/app/api/search/route.ts` — Claude parses free-text into `{tags, dateHint, location}`, builds MongoDB filter
 
+## Branching
+
+```
+<type>/<slug> ──PR──→ develop ──release PR──→ main
+```
+
+- `develop` is the default branch. Branch from it and open PRs back into it; `<type>` is `feat`, `fix`, `refactor`, `perf`, `chore` or `docs`
+- Release: open a PR from `develop` to `main`. Merging to `main` deploys to production on Vercel; every other branch gets a preview
+- An urgent production fix may branch from `main`; merge it back into `develop` straight away
+- Rulesets on `main` and `develop` block direct pushes, force pushes and deletion, and require the `Lint & Build` CI check
+
 ## Common commands
 
 ```bash

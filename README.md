@@ -93,6 +93,10 @@ Open [http://photos.localtest.me:3005](http://photos.localtest.me:3005), **not**
 
 > `.env.local` may point at the real database and bucket. Override `MONGODB_URI` with a local database before testing uploads or deletes.
 
+## Branching
+
+Work happens on `<type>/<slug>` branches (`feat/…`, `fix/…`, `docs/…`) cut from `develop`, the default branch, and merged back by PR. A release is a PR from `develop` to `main`; merging it deploys to production. CI must pass on both.
+
 ## Deployment
 
 ### Vercel (recommended)
